@@ -1,0 +1,34 @@
+[repository]
+name = "credenciamento-press-ambiente"
+changelog = "CHANGELOG.md"
+version = "version.txt"
+version_format = "calver"
+container_images_prefix = "ghcr.io/luxcas/credenciamento-press-ambiente"
+compose = ["docker-compose.yml"]
+
+[repository.towncrier]
+section = "Project"
+settings = "towncrier.toml"
+
+[backend.package]
+name = "lx.credenciamentopress"
+path = "backend"
+code_path = "src/lx/credenciamentopress"
+changelog = "backend/CHANGELOG.md"
+towncrier_settings = "backend/pyproject.toml"
+base_package = "Products.CMFPlone"
+publish = false
+
+[frontend.package]
+name = "volto-lx-credenciamentopress"
+path = "frontend/packages/volto-lx-credenciamentopress"
+code_path = "src"
+changelog = "frontend/packages/volto-lx-credenciamentopress/CHANGELOG.md"
+towncrier_settings = "frontend/packages/volto-lx-credenciamentopress/towncrier.toml"
+base_package = "@plone/volto"
+publish = false
+
+[cookieplone]
+template = "project"
+template_version = "61ec977aaa3d6fd53074680db5f1c6fc7bb59314"
+generated_date = "2026-12-08 21:24:18"
