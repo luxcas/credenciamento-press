@@ -1,5 +1,7 @@
 """Endpoints REST para convite, aceite e saída de profissionais."""
 
+from Acquisition import aq_parent
+from Acquisition import aq_base
 from plone import api
 from plone.restapi.deserializer import json_body
 from plone.restapi.services import Service
@@ -17,10 +19,12 @@ from lx.credenciamentopress.credenciamento import reenviar_credencial
 from lx.credenciamentopress.credenciamento import revogar_credencial
 from lx.credenciamentopress.notificacoes import reenviar_notificacao
 from lx.credenciamentopress.rules import JanelaFechada
+from lx.credenciamentopress.rules import edicao_da_solicitacao
 
 
 MANAGE_EMPRESA = "lx.credenciamentopress: Manage Empresa"
 REVIEW_CREDENCIAL = "lx.credenciamentopress: Review Credencial"
+MANAGE_EDICAO = "lx.credenciamentopress: Manage Edicao"
 
 
 def _erro(request, status, message):
@@ -200,3 +204,96 @@ class ResendNotificationPost(Service):
         except ValueError as exc:
             return _erro(self.request, 400, str(exc))
         return {"enviados": enviados}
+
+
+class MyPersonGet(Service):
+    """Retorna somente o perfil Pessoa vinculado à conta autenticada."""
+
+    def reply(self):
+        current = api.user.get_current()
+        userid = current.getId()
+        if not userid or userid == "Anonymous User":
+            raise Forbidden("Autentique-se para consultar seu perfil.")
+        catalog = api.portal.get_tool("portal_catalog")
+        for brain in catalog(portal_type="Pessoa"):
+            pessoa = brain.getObject()
+            if pessoa.userid != userid or pessoa.convite_estado != "aceito":
+                continue
+            marca = getattr(pessoa, "marca", None)
+            marca = marca.to_object if marca else None
+            credenciais = []
+            for brain_credencial in catalog(portal_type="Credencial"):
+                credencial = brain_credencial.getObject()
+                relacao = getattr(credencial, "pessoa", None)
+                if not relacao or aq_base(relacao.to_object) is not aq_base(pessoa):
+                    continue
+                credenciais.append(
+                    {
+                        "@id": credencial.absolute_url(),
+                        "UID": credencial.UID(),
+                        "title": credencial.title,
+                        "review_state": api.content.get_state(credencial),
+                        "codigo": getattr(credencial, "codigo", ""),
+                        "nome_snapshot": getattr(
+                            credencial,
+                            "nome_snapshot",
+                            "",
+                        ),
+                    }
+                )
+            return {
+                "@id": pessoa.absolute_url(),
+                "UID": pessoa.UID(),
+                "title": pessoa.title,
+                "email": pessoa.email,
+                "funcao": pessoa.funcao,
+                "marca": {
+                    "@id": marca.absolute_url(),
+                    "title": marca.title,
+                } if marca else None,
+                "credenciais": credenciais,
+            }
+        return {}
+
+
+class EditionCredentialsGet(Service):
+    """Lista credenciais da edição indicada somente para organizadores."""
+
+    def reply(self):
+        if not api.user.has_permission(MANAGE_EDICAO, obj=self.context):
+            raise Forbidden("Sem permissão para analisar esta edição.")
+        catalog = api.portal.get_tool("portal_catalog")
+        items = []
+        for brain in catalog(portal_type="Credencial"):
+            credencial = brain.getObject()
+            if aq_base(edicao_da_solicitacao(aq_parent(credencial))) is not aq_base(
+                self.context
+            ):
+                continue
+            relacao = getattr(credencial, "pessoa", None)
+            pessoa = relacao.to_object if relacao else None
+            items.append(
+                {
+                    "@id": credencial.absolute_url(),
+                    "UID": credencial.UID(),
+                    "title": credencial.title,
+                    "review_state": api.content.get_state(credencial),
+                    "codigo": getattr(credencial, "codigo", ""),
+                    "nome_snapshot": getattr(
+                        credencial,
+                        "nome_snapshot",
+                        "",
+                    ) or (pessoa.title if pessoa else ""),
+                    "funcao_snapshot": getattr(
+                        credencial,
+                        "funcao_snapshot",
+                        "",
+                    ),
+                    "marca_snapshot": getattr(
+                        credencial,
+                        "marca_snapshot",
+                        "",
+                    ),
+                }
+            )
+        return {"items": items}

@@ -83,4 +83,20 @@
       name="@reenviar-notificacao"
       />
 
+  <plone:service
+      method="GET"
+      factory=".people.MyPersonGet"
+      for="Products.CMFCore.interfaces.ISiteRoot"
+      permission="zope2.View"
+      name="@minha-pessoa"
+      />
+
+  <plone:service
+      method="GET"
+      factory=".people.EditionCredentialsGet"
+      for="lx.credenciamentopress.content.edicao.IEdicao"
+      permission="zope2.View"
+      name="@credenciais"
+      />
+
 </configure>
