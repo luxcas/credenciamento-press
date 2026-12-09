@@ -29,7 +29,7 @@ class IPessoa(model.Schema):
     )
     convite_estado = schema.Choice(
         title=_("Estado do convite"),
-        values=["pendente", "aceito", "recusado"],
+        values=["pendente", "aceito", "recusado", "saiu"],
         default="pendente",
         required=False,
     )

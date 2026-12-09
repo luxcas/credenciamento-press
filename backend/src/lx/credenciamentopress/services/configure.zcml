@@ -1,0 +1,46 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    >
+
+  <plone:service
+      method="POST"
+      factory=".people.InvitePersonPost"
+      for="lx.credenciamentopress.content.pessoa.IPessoa"
+      permission="zope2.View"
+      name="@convidar"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.AcceptInvitationPost"
+      for="Products.CMFCore.interfaces.ISiteRoot"
+      permission="zope2.View"
+      name="@aceitar-convite"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.DeclineInvitationPost"
+      for="Products.CMFCore.interfaces.ISiteRoot"
+      permission="zope2.View"
+      name="@recusar-convite"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.LeaveCompanyPost"
+      for="lx.credenciamentopress.content.pessoa.IPessoa"
+      permission="zope2.View"
+      name="@sair-empresa"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.RemovePersonPost"
+      for="lx.credenciamentopress.content.pessoa.IPessoa"
+      permission="zope2.View"
+      name="@remover-pessoa"
+      />
+
+</configure>

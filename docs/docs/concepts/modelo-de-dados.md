@@ -49,6 +49,12 @@ Os tipos de veículo ficam no vocabulário `lx.credenciamentopress.tipos_veiculo
 
 A janela da edição exige estado `aberta` **e** data atual entre `data_abertura` e `data_fechamento` para criar solicitações, incluir credenciais e convidar pessoas. Decisões sobre credenciais pendentes continuam liberadas com a janela fechada.
 
+## Convites e vínculo da pessoa
+
+O representante envia um convite durante a janela da edição. O sistema cria uma conta com uma senha aleatória não compartilhada e envia um token de uso único, armazenando apenas seu hash por até sete dias. O aceite confirma nome, função e marca e define a senha; também valida que a pessoa não tenha vínculo ativo com outra empresa. O aceite e a recusa são feitos pelos serviços REST `@aceitar-convite` e `@recusar-convite`.
+
+A pessoa pode encerrar o vínculo pelo serviço `@sair-empresa`; representantes podem removê-la por `@remover-pessoa`. Em ambos os casos, credenciais aprovadas são revogadas e preservadas no histórico. O serviço `@convidar` envia o convite a partir do perfil da pessoa.
+
 ## Papéis e permissões
 
 | Papel | Escopo | Poderes |
@@ -59,4 +65,3 @@ A janela da edição exige estado `aberta` **e** data atual entre `data_abertura
 | `Anonymous` | — | Sem acesso a credenciais ou ao espaço da empresa |
 
 As permissões do domínio são `lx.credenciamentopress.addEdicao`, `addEmpresa`, `addMarca`, `addPessoa`, `addSolicitacao`, `addCredencial`, `manageEdicao`, `manageEmpresa`, `reviewCredencial`, `submitCredencial` e `revokeCredencial`.
-

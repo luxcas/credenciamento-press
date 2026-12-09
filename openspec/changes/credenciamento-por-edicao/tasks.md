@@ -14,10 +14,10 @@
 
 ## 3. Contas, convites e vínculo
 
-- [ ] 3.1 Implementar o convite por e-mail: criar conta Plone com senha inutilizável, token de ativação de uso único e envio do e-mail; verificar que o convite é criado e o e-mail é enfileirado no mail host de teste.
-- [ ] 3.2 Implementar o aceite do convite com definição de senha e confirmação dos dados da `Pessoa` (nome, função em texto livre, marca); verificar que, após o aceite, a pessoa consegue autenticar e os dados ficam salvos.
-- [ ] 3.3 Garantir um vínculo de empresa por pessoa, bloqueando o aceite quando já houver vínculo ativo e permitindo a troca após a saída; verificar com teste que o segundo vínculo é recusado e que a troca funciona.
-- [ ] 3.4 Implementar a saída da pessoa e a remoção pelo representante com revogação da credencial ativa e preservação do histórico; verificar com teste que o status vira `revogada` e o registro permanece.
+- [x] 3.1 Implementar o convite por e-mail: criar conta Plone com senha inutilizável, token de ativação de uso único e envio do e-mail; verificar que o convite é criado e o e-mail é enfileirado no mail host de teste.
+- [x] 3.2 Implementar o aceite do convite com definição de senha e confirmação dos dados da `Pessoa` (nome, função em texto livre, marca); verificar que, após o aceite, a pessoa consegue autenticar e os dados ficam salvos.
+- [x] 3.3 Garantir um vínculo de empresa por pessoa, bloqueando o aceite quando já houver vínculo ativo e permitindo a troca após a saída; verificar com teste que o segundo vínculo é recusado e que a troca funciona.
+- [x] 3.4 Implementar a saída da pessoa e a remoção pelo representante com revogação da credencial ativa e preservação do histórico; verificar com teste que o status vira `revogada` e o registro permanece.
 
 ## 4. Credenciamento e credenciais
 
