@@ -1,0 +1,23 @@
+{
+    "title": "credenciamento-press-ambiente",
+    "description": "Credenciamento de empresas de comunicacao",
+    "project_slug": "credenciamento-press-ambiente",
+    "hostname": "credenciamento-press-ambiente.example.com",
+    "author": "Lucas Aquino",
+    "email": "luxcas@gmail.com",
+    "python_package_name": "lx.credenciamentopress",
+    "use_prerelease_versions": false,
+    "plone_version": "6.2.3",
+    "feature_headless": true,
+    "volto_version": "19.8.3",
+    "frontend_addon_name": "volto-lx-credenciamentopress",
+    "language_code": "pt-br",
+    "github_organization": "luxcas",
+    "container_registry": "github",
+    "devops_storage": "filestorage",
+    "devops_cache": true,
+    "devops_ansible": true,
+    "devops_gha_deploy": true,
+    "initialize_documentation": true,
+    "__template__": "project"
+}
