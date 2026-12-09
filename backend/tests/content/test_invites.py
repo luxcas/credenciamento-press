@@ -1,5 +1,6 @@
 from datetime import date
 from datetime import timedelta
+from email import message_from_bytes
 import re
 
 from collective.MockMailHost.MockMailHost import MockMailHost
@@ -83,7 +84,8 @@ class TestInvites:
         mailhost = self._mock_mailhost(portal)
         userid = enviar_convite(pessoa, edicao, email=email)
         assert len(mailhost.messages) == 1
-        body = str(mailhost.messages[0])
+        message = message_from_bytes(mailhost.messages[0])
+        body = message.get_payload(decode=True).decode("utf-8")
         token = re.search(r"token=([A-Za-z0-9_-]+)", body).group(1)
         return userid, token, mailhost
 
@@ -96,7 +98,8 @@ class TestInvites:
         assert pessoa.userid
         assert pessoa.convite_estado == "pendente"
         assert api.user.get(userid=pessoa.userid) is not None
-        assert "token=" in str(mailhost.messages[0])
+        message = message_from_bytes(mailhost.messages[0])
+        assert "token=" in message.get_payload(decode=True).decode("utf-8")
         with pytest.raises(ConviteInvalido):
             aceitar_convite(token + "x", "senha-segura", "Nome", "Repórter", fixtures[2])
 

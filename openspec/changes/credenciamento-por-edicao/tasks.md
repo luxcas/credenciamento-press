@@ -29,7 +29,7 @@
 
 ## 5. Notificações
 
-- [ ] 5.1 Criar os templates e assinantes de e-mail para convite, aprovação, rejeição e revogação, disparando nas transições e registrando falhas sem bloquear a transição; verificar com testes que cada evento envia o e-mail correto e que falha de envio não desfaz a transição.
+- [x] 5.1 Criar os templates e assinantes de e-mail para convite, aprovação, rejeição e revogação, disparando nas transições e registrando falhas sem bloquear a transição; verificar com testes que cada evento envia o e-mail correto e que falha de envio não desfaz a transição.
 
 ## 6. Frontend Volto
 

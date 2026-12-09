@@ -15,10 +15,12 @@ from lx.credenciamentopress.credenciamento import adicionar_pessoa
 from lx.credenciamentopress.credenciamento import criar_solicitacao
 from lx.credenciamentopress.credenciamento import reenviar_credencial
 from lx.credenciamentopress.credenciamento import revogar_credencial
+from lx.credenciamentopress.notificacoes import reenviar_notificacao
 from lx.credenciamentopress.rules import JanelaFechada
 
 
 MANAGE_EMPRESA = "lx.credenciamentopress: Manage Empresa"
+REVIEW_CREDENCIAL = "lx.credenciamentopress: Review Credencial"
 
 
 def _erro(request, status, message):
@@ -181,3 +183,20 @@ class RevokeCredentialPost(Service):
         except ValueError as exc:
             return _erro(self.request, 400, str(exc))
         return {"estado": api.content.get_state(self.context)}
+
+
+class ResendNotificationPost(Service):
+    """Reenvia a notificação correspondente ao estado da credencial."""
+
+    def reply(self):
+        empresa = self.context.aq_parent.aq_parent
+        if not (
+            api.user.has_permission(REVIEW_CREDENCIAL, obj=self.context)
+            or api.user.has_permission(MANAGE_EMPRESA, obj=empresa)
+        ):
+            raise Forbidden("Sem permissão para reenviar esta notificação.")
+        try:
+            enviados = reenviar_notificacao(self.context)
+        except ValueError as exc:
+            return _erro(self.request, 400, str(exc))
+        return {"enviados": enviados}

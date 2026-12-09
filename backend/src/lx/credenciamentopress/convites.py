@@ -117,19 +117,10 @@ def enviar_convite(pessoa, edicao, email=None, base_url=None):
     site = api.portal.get()
     url_base = (base_url or site.absolute_url()).rstrip("/")
     url = f"{url_base}/@aceitar-convite?token={token}"
-    assunto = "Convite para credenciamento de imprensa"
-    corpo = (
-        f"Você foi convidado para se vincular à empresa "
-        f"{_empresa_da_pessoa(pessoa).title}.\n\n"
-        f"Acesse o link para confirmar seus dados e definir sua senha:\n{url}\n"
-    )
     try:
-        api.portal.get_tool("MailHost").send(
-            corpo,
-            mto=email,
-            mfrom=site.getProperty("email_from_address", "noreply@example.com"),
-            subject=assunto,
-        )
+        from lx.credenciamentopress.notificacoes import enviar_email_convite
+
+        enviar_email_convite(pessoa, url)
     except Exception:
         logger.exception("Falha ao enviar convite para %s", email)
         raise

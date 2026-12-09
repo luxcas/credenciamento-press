@@ -75,4 +75,12 @@
       name="@remover-credencial"
       />
 
+  <plone:service
+      method="POST"
+      factory=".people.ResendNotificationPost"
+      for="lx.credenciamentopress.content.credencial.ICredencial"
+      permission="zope2.View"
+      name="@reenviar-notificacao"
+      />
+
 </configure>
