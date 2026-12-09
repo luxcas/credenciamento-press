@@ -1,23 +1,26 @@
+from Acquisition import aq_base
+from collective.MockMailHost.MockMailHost import MockMailHost
 from datetime import date
 from datetime import timedelta
 from email import message_from_bytes
-import re
-
-from collective.MockMailHost.MockMailHost import MockMailHost
-from Acquisition import aq_base
-from lx.credenciamentopress.convites import ConviteInvalido
-from lx.credenciamentopress.convites import VinculoAtivo
 from lx.credenciamentopress.convites import aceitar_convite
+from lx.credenciamentopress.convites import ConviteInvalido
 from lx.credenciamentopress.convites import enviar_convite
 from lx.credenciamentopress.convites import recusar_convite
 from lx.credenciamentopress.convites import remover_pessoa
 from lx.credenciamentopress.convites import sair_da_empresa
+from lx.credenciamentopress.convites import VinculoAtivo
+from lx.credenciamentopress.credenciamento import adicionar_pessoa
+from lx.credenciamentopress.credenciamento import criar_solicitacao
+from lx.credenciamentopress.credenciamento import decidir_credencial
+from lx.credenciamentopress.credenciamento import revogar_credencial
 from plone import api
+from z3c.relationfield import RelationValue
 from zope.component import getUtility
 from zope.intid.interfaces import IIntIds
-from z3c.relationfield import RelationValue
 
 import pytest
+import re
 
 
 def relation(obj):
@@ -101,7 +104,9 @@ class TestInvites:
         message = message_from_bytes(mailhost.messages[0])
         assert "token=" in message.get_payload(decode=True).decode("utf-8")
         with pytest.raises(ConviteInvalido):
-            aceitar_convite(token + "x", "senha-segura", "Nome", "Repórter", fixtures[2])
+            aceitar_convite(
+                token + "x", "senha-segura", "Nome", "Repórter", fixtures[2]
+            )
 
     def test_aceite_define_senha_e_confirma_dados(self, portal):
         fixtures = self._fixtures(portal)
@@ -118,6 +123,35 @@ class TestInvites:
         assert "Owner" in pessoa.get_local_roles_for_userid(userid)
         with pytest.raises(ConviteInvalido):
             aceitar_convite(token, "senha-segura-123", "Nome", "Repórter", fixtures[2])
+
+    def test_fluxo_integrado_convite_ate_revogacao(self, portal):
+        edicao, empresa, marca, pessoa = self._fixtures(portal, "integrado")
+        userid, token, _ = self._convidar(
+            portal,
+            (edicao, empresa, marca, pessoa),
+            "integrado@example.com",
+        )
+
+        aceita = aceitar_convite(
+            token,
+            "senha-segura-123",
+            "Pessoa Integrada",
+            "Repórter",
+            marca,
+        )
+        solicitacao = criar_solicitacao(empresa, edicao)
+        credencial = adicionar_pessoa(solicitacao, aceita)
+        decidir_credencial(credencial, "aprovar")
+
+        assert aceita.userid == userid
+        assert api.content.get_state(credencial) == "aprovada"
+        assert credencial.codigo == f"{edicao.data_abertura.year}-0001"
+        assert credencial.nome_snapshot == "Pessoa Integrada"
+
+        revogar_credencial(credencial)
+
+        assert api.content.get_state(credencial) == "revogada"
+        assert credencial in solicitacao.objectValues()
 
     def test_recusa_consumindo_convite(self, portal):
         fixtures = self._fixtures(portal)

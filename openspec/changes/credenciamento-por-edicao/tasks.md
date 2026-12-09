@@ -34,16 +34,16 @@
 ## 6. Frontend Volto
 
 - [x] 6.1 Implementar o app shell do addon `volto-lx-credenciamentopress` com layout por perfil e sem toolbar ou menus "Adicionar item"/"Editar" do Plone; verificar com teste de renderização que nenhuma tela exibe a UI de gestão de conteúdo.
-- [ ] 6.2 Implementar o espaço da empresa com ações embutidas no layout e formulários próprios para marcas, representantes, pessoas e solicitações, consumindo a API REST; verificar com teste de componente que as ações aparecem e os formulários funcionam.
+- [x] 6.2 Implementar o espaço da empresa com ações embutidas no layout e formulários próprios para marcas, representantes, pessoas e solicitações, consumindo a API REST; verificar com teste de componente que as ações aparecem e os formulários funcionam.
 - [x] 6.3 Implementar a área do organizador sob medida (criar/abrir/encerrar edições e analisar pessoas por edição, com botões "Aprovar"/"Rejeitar" no layout); verificar com teste de componente que a lista por edição e as decisões funcionam.
 - [x] 6.4 Implementar a área da pessoa (ver a própria credencial, editar dados e sair da empresa); verificar com teste de componente que a credencial e a ação de saída funcionam.
 - [x] 6.5 Documentar as rotas, os perfis e o fluxo do frontend em `docs/`; verificar que a documentação descreve as rotas implementadas e o build do addon passa.
 
 ## 7. Integração e validação
 
-- [ ] 7.1 Cobrir o fluxo ponta a ponta (convite → aceite → solicitação → aprovação por pessoa → credencial → revogação) com teste de integração backend; verificar que a suíte passa.
-- [ ] 7.2 Verificar que ações não expostas na interface são negadas no servidor (permissão e janela fechada) com teste de integração; verificar que a suíte passa.
-- [ ] 7.3 Rodar `make check` e `openspec validate credenciamento-por-edicao` e corrigir o que falhar; verificar que ambos terminam sem erros.
+- [x] 7.1 Cobrir o fluxo ponta a ponta (convite → aceite → solicitação → aprovação por pessoa → credencial → revogação) com teste de integração backend; verificar que a suíte passa.
+- [x] 7.2 Verificar que ações não expostas na interface são negadas no servidor (permissão e janela fechada) com teste de integração; verificar que a suíte passa.
+- [x] 7.3 Rodar `make check` e `openspec validate credenciamento-por-edicao` e corrigir o que falhar; verificar que ambos terminam sem erros.
 
 ## Workflow follow-up
 

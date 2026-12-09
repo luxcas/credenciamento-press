@@ -21,7 +21,17 @@ describe('AppShell', () => {
       })
       .mockResolvedValue({
         ok: true,
-        json: async () => ({ items: [] }),
+        json: async () => ({
+          items: [],
+          representantes: [
+            {
+              userid: 'rep-1',
+              email: 'rep@example.com',
+              title: 'Representante',
+            },
+          ],
+          convites: [],
+        }),
       });
     vi.stubGlobal('fetch', mockFetch);
     render(<AppShell />);
@@ -34,6 +44,7 @@ describe('AppShell', () => {
     ).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Pessoas' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Solicitações' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Representantes' })).toBeTruthy();
     expect(screen.queryByText('Adicionar item')).toBeNull();
     expect(screen.queryByText('Editar')).toBeNull();
 
@@ -58,6 +69,11 @@ describe('AppShell', () => {
         }),
       ),
     );
+    fireEvent.click(screen.getByRole('tab', { name: 'Representantes' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Convidar representante' }),
+    ).toBeTruthy();
+    expect(screen.getByText('rep@example.com')).toBeTruthy();
   });
 
   it('loads an edition review and offers per-person decisions', async () => {

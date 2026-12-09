@@ -12,6 +12,30 @@
       />
 
   <plone:service
+      method="GET"
+      factory=".people.CompanyRepresentativesGet"
+      for="lx.credenciamentopress.content.empresa.IEmpresa"
+      permission="zope2.View"
+      name="@representantes"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.InviteRepresentativePost"
+      for="lx.credenciamentopress.content.empresa.IEmpresa"
+      permission="zope2.View"
+      name="@convidar-representante"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.RemoveRepresentativePost"
+      for="lx.credenciamentopress.content.empresa.IEmpresa"
+      permission="zope2.View"
+      name="@remover-representante"
+      />
+
+  <plone:service
       method="POST"
       factory=".people.AcceptInvitationPost"
       for="Products.CMFCore.interfaces.ISiteRoot"
@@ -25,6 +49,14 @@
       for="Products.CMFCore.interfaces.ISiteRoot"
       permission="zope2.View"
       name="@recusar-convite"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.AcceptRepresentativeInvitationPost"
+      for="Products.CMFCore.interfaces.ISiteRoot"
+      permission="zope2.View"
+      name="@aceitar-convite-representante"
       />
 
   <plone:service

@@ -1,10 +1,9 @@
+from collective.MockMailHost.MockMailHost import MockMailHost
 from datetime import date
 from datetime import timedelta
 from email import message_from_bytes
 from email.header import decode_header
 from email.header import make_header
-
-from collective.MockMailHost.MockMailHost import MockMailHost
 from lx.credenciamentopress.credenciamento import adicionar_pessoa
 from lx.credenciamentopress.credenciamento import criar_solicitacao
 from lx.credenciamentopress.credenciamento import decidir_credencial
@@ -74,9 +73,7 @@ class TestNotificacoes:
     def test_notifica_pessoa_e_representante_em_cada_transicao(
         self, portal, fazer_relacao
     ):
-        mailhost, (aprovada, rejeitada, revogada) = self._setup(
-            portal, fazer_relacao
-        )
+        mailhost, (aprovada, rejeitada, revogada) = self._setup(portal, fazer_relacao)
 
         decidir_credencial(aprovada, "aprovar")
         decidir_credencial(rejeitada, "rejeitar")
@@ -97,9 +94,7 @@ class TestNotificacoes:
         assert "Credenciamento não aprovado" in subjects
         assert "Credencial revogada" in subjects
 
-    def test_falha_de_email_nao_desfaz_aprovacao(
-        self, portal, fazer_relacao, caplog
-    ):
+    def test_falha_de_email_nao_desfaz_aprovacao(self, portal, fazer_relacao, caplog):
         mailhost, (credencial, _, _) = self._setup(portal, fazer_relacao)
 
         def falhar(*args, **kwargs):

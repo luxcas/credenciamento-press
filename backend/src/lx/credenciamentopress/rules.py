@@ -1,7 +1,6 @@
 """Regras de negócio compartilhadas pelo credenciamento."""
 
 from datetime import date
-
 from plone import api
 
 
@@ -35,9 +34,7 @@ def edicao_esta_aberta(edicao, hoje=None):
 def validar_janela(edicao, hoje=None):
     """Garante que a edição está aberta e a data dentro da janela."""
     if not edicao_esta_aberta(edicao, hoje=hoje):
-        raise JanelaFechada(
-            "A janela de solicitações desta edição está fechada."
-        )
+        raise JanelaFechada("A janela de solicitações desta edição está fechada.")
 
 
 def validar_convite(edicao, hoje=None):

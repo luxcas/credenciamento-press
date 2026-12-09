@@ -1,6 +1,5 @@
 from datetime import date
 from datetime import timedelta
-
 from lx.credenciamentopress.content.credencial import ICredencial
 from lx.credenciamentopress.content.edicao import IEdicao
 from lx.credenciamentopress.content.empresa import IEmpresa

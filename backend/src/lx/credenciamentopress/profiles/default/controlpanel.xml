@@ -2,16 +2,15 @@
 <object xmlns:i18n="http://xml.zope.org/namespaces/i18n"
         name="portal_controlpanel"
 >
-  <configlet
-      title="Tipos de veículo"
-      action_id="tipos-veiculo"
-      appId="lx.credenciamentopress"
-      category="Products"
-      condition_expr=""
-      icon_expr=""
-      url_expr="string:${portal_url}/@@tipos-veiculo"
-      visible="True"
-      i18n:attributes="title"
+  <configlet action_id="tipos-veiculo"
+             appId="lx.credenciamentopress"
+             category="Products"
+             condition_expr=""
+             icon_expr=""
+             title="Tipos de veículo"
+             url_expr="string:${portal_url}/@@tipos-veiculo"
+             visible="True"
+             i18n:attributes="title"
   >
     <permission>cmf.ManagePortal</permission>
   </configlet>

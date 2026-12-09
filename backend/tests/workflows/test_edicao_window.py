@@ -1,8 +1,7 @@
 from datetime import date
 from datetime import timedelta
-
-from lx.credenciamentopress.rules import JanelaFechada
 from lx.credenciamentopress.rules import edicao_esta_aberta
+from lx.credenciamentopress.rules import JanelaFechada
 from lx.credenciamentopress.rules import validar_convite
 from lx.credenciamentopress.rules import validar_janela
 from plone import api
@@ -138,9 +137,7 @@ class TestEdicaoEJanela:
             self._solicitar(empresa, edicao, fazer_relacao, id_="recusada")
 
         api.content.transition(edicao, "reabrir")
-        solicitacao = self._solicitar(
-            empresa, edicao, fazer_relacao, id_="aceita"
-        )
+        solicitacao = self._solicitar(empresa, edicao, fazer_relacao, id_="aceita")
         assert solicitacao in empresa.objectValues()
 
     def test_credencial_respeita_janela(self, portal, fazer_relacao):

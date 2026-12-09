@@ -4,7 +4,8 @@ O addon `volto-lx-credenciamentopress` registra o app em `/credenciamento`. O sh
 possui navegação própria para três áreas:
 
 - **Empresa**: consulta o espaço acessível, cadastra marcas, convida profissionais
-  (com seleção de marca e edição), cria solicitações e inclui pessoas aceitas.
+  (com seleção de marca e edição), cria solicitações, inclui pessoas aceitas e
+  convida/remove representantes.
 - **Organizador**: cria edições, aciona abertura/encerramento e decide credenciais
   pendentes por edição via `@credenciais` e aplica as transições do workflow.
 - **Minha credencial**: consulta credenciais autorizadas, atualiza nome/função e
@@ -23,3 +24,9 @@ credenciais pertencentes à edição do contexto. `GET /@minha-pessoa` retorna s
 o perfil ativo ligado à conta autenticada; a alteração de nome/função usa o
 endpoint padrão de edição do conteúdo e a saída chama `@sair-empresa` no contexto
 da pessoa.
+
+Representantes são listados por `GET /<empresa>/@representantes`; os endpoints
+`@convidar-representante` e `@remover-representante` exigem o perfil local de
+representante. O convite só concede esse perfil depois do aceite. Contas novas
+definem senha no aceite; contas existentes precisam estar autenticadas. O backend
+impede remover o último representante.

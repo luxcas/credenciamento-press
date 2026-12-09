@@ -20,9 +20,7 @@ class TestTiposVeiculoVocabulary:
 
     def test_new_term_persists(self, portal):
         registry = getUtility(IRegistry)
-        settings = registry.forInterface(
-            ITiposVeiculoSettings, prefix=REGISTRY_PREFIX
-        )
+        settings = registry.forInterface(ITiposVeiculoSettings, prefix=REGISTRY_PREFIX)
         settings.tipos_veiculo = [*DEFAULT_TIPOS, "podcast"]
 
         factory = getUtility(IVocabularyFactory, name=VOCABULARY_NAME)

@@ -1,7 +1,6 @@
+from AccessControl.users import nobody
 from datetime import date
 from datetime import timedelta
-
-from AccessControl.users import nobody
 from lx.credenciamentopress.security import grant_pessoa
 from lx.credenciamentopress.security import grant_representante
 from plone import api

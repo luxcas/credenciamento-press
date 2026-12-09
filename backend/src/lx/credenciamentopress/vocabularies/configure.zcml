@@ -4,9 +4,9 @@
     >
 
   <utility
-      component=".tipos_veiculo.tipos_veiculo_vocabulary"
-      name="lx.credenciamentopress.tipos_veiculo"
       provides="zope.schema.interfaces.IVocabularyFactory"
+      name="lx.credenciamentopress.tipos_veiculo"
+      component=".tipos_veiculo.tipos_veiculo_vocabulary"
       />
 
 </configure>

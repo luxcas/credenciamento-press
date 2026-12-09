@@ -1,25 +1,29 @@
 """Endpoints REST para convite, aceite e saída de profissionais."""
 
-from Acquisition import aq_parent
 from Acquisition import aq_base
-from plone import api
-from plone.restapi.deserializer import json_body
-from plone.restapi.services import Service
-from zExceptions import BadRequest
-from zExceptions import Forbidden
-
+from Acquisition import aq_parent
 from lx.credenciamentopress.convites import aceitar_convite
+from lx.credenciamentopress.convites import aceitar_convite_representante
+from lx.credenciamentopress.convites import convidar_representante
 from lx.credenciamentopress.convites import enviar_convite
 from lx.credenciamentopress.convites import recusar_convite
 from lx.credenciamentopress.convites import remover_pessoa
+from lx.credenciamentopress.convites import remover_representante
+from lx.credenciamentopress.convites import REPRESENTATIVE_INVITATIONS_KEY
 from lx.credenciamentopress.convites import sair_da_empresa
 from lx.credenciamentopress.credenciamento import adicionar_pessoa
 from lx.credenciamentopress.credenciamento import criar_solicitacao
 from lx.credenciamentopress.credenciamento import reenviar_credencial
 from lx.credenciamentopress.credenciamento import revogar_credencial
 from lx.credenciamentopress.notificacoes import reenviar_notificacao
-from lx.credenciamentopress.rules import JanelaFechada
 from lx.credenciamentopress.rules import edicao_da_solicitacao
+from lx.credenciamentopress.rules import JanelaFechada
+from plone import api
+from plone.restapi.deserializer import json_body
+from plone.restapi.services import Service
+from zExceptions import BadRequest
+from zExceptions import Forbidden
+from zope.annotation.interfaces import IAnnotations
 
 
 MANAGE_EMPRESA = "lx.credenciamentopress: Manage Empresa"
@@ -57,6 +61,74 @@ class InvitePersonPost(Service):
         return {"userid": userid, "estado": "pendente"}
 
 
+class InviteRepresentativePost(Service):
+    """Envia convite de representante para o e-mail indicado."""
+
+    def reply(self):
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=self.context):
+            raise Forbidden("Sem permissão para convidar representantes.")
+        data = json_body(self.request)
+        try:
+            email = convidar_representante(
+                self.context,
+                data.get("email"),
+                base_url=data.get("base_url"),
+            )
+        except ValueError as exc:
+            return _erro(self.request, 400, str(exc))
+        except Exception as exc:
+            return _erro(
+                self.request,
+                502,
+                f"Não foi possível enviar o convite: {exc}",
+            )
+        return {"email": email, "estado": "pendente"}
+
+
+class RemoveRepresentativePost(Service):
+    """Remove representante sem permitir retirar o último acesso empresarial."""
+
+    def reply(self):
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=self.context):
+            raise Forbidden("Sem permissão para remover representantes.")
+        userid = json_body(self.request).get("userid")
+        if not userid:
+            raise BadRequest("Informe o identificador do representante.")
+        try:
+            remover_representante(self.context, userid)
+        except ValueError as exc:
+            return _erro(self.request, 400, str(exc))
+        return {"userid": userid, "estado": "removido"}
+
+
+class CompanyRepresentativesGet(Service):
+    """Lista representantes e convites pendentes do espaço empresarial."""
+
+    def reply(self):
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=self.context):
+            raise Forbidden("Sem permissão para consultar representantes.")
+        membership = api.portal.get_tool("portal_membership")
+        representatives = []
+        for userid, roles in self.context.get_local_roles():
+            if "Representante" not in roles:
+                continue
+            member = membership.getMemberById(userid)
+            representatives.append({
+                "userid": userid,
+                "email": member.getProperty("email") if member else "",
+                "title": (member.getProperty("fullname", userid) if member else userid),
+            })
+        invitations = IAnnotations(self.context).get(
+            REPRESENTATIVE_INVITATIONS_KEY,
+            {},
+        )
+        pending = [
+            {"email": item["email"], "estado": "pendente"}
+            for item in invitations.values()
+        ]
+        return {"representantes": representatives, "convites": pending}
+
+
 class AcceptInvitationPost(Service):
     """Aceita convite, define senha e confirma os dados de perfil."""
 
@@ -92,6 +164,29 @@ class DeclineInvitationPost(Service):
         except ValueError as exc:
             return _erro(self.request, 400, str(exc))
         return {"estado": pessoa.convite_estado}
+
+
+class AcceptRepresentativeInvitationPost(Service):
+    """Aceita convite empresarial; conta existente deve estar autenticada."""
+
+    def reply(self):
+        data = json_body(self.request)
+        current = api.user.get_current()
+        try:
+            empresa = aceitar_convite_representante(
+                data.get("token"),
+                password=data.get("password"),
+                userid=current.getId(),
+            )
+        except PermissionError as exc:
+            return _erro(self.request, 403, str(exc))
+        except ValueError as exc:
+            return _erro(self.request, 400, str(exc))
+        return {
+            "empresa": empresa.title,
+            "@id": empresa.absolute_url(),
+            "estado": "aceito",
+        }
 
 
 class LeaveCompanyPost(Service):
@@ -227,20 +322,18 @@ class MyPersonGet(Service):
                 relacao = getattr(credencial, "pessoa", None)
                 if not relacao or aq_base(relacao.to_object) is not aq_base(pessoa):
                     continue
-                credenciais.append(
-                    {
-                        "@id": credencial.absolute_url(),
-                        "UID": credencial.UID(),
-                        "title": credencial.title,
-                        "review_state": api.content.get_state(credencial),
-                        "codigo": getattr(credencial, "codigo", ""),
-                        "nome_snapshot": getattr(
-                            credencial,
-                            "nome_snapshot",
-                            "",
-                        ),
-                    }
-                )
+                credenciais.append({
+                    "@id": credencial.absolute_url(),
+                    "UID": credencial.UID(),
+                    "title": credencial.title,
+                    "review_state": api.content.get_state(credencial),
+                    "codigo": getattr(credencial, "codigo", ""),
+                    "nome_snapshot": getattr(
+                        credencial,
+                        "nome_snapshot",
+                        "",
+                    ),
+                })
             return {
                 "@id": pessoa.absolute_url(),
                 "UID": pessoa.UID(),
@@ -250,7 +343,9 @@ class MyPersonGet(Service):
                 "marca": {
                     "@id": marca.absolute_url(),
                     "title": marca.title,
-                } if marca else None,
+                }
+                if marca
+                else None,
                 "credenciais": credenciais,
             }
         return {}
@@ -272,28 +367,27 @@ class EditionCredentialsGet(Service):
                 continue
             relacao = getattr(credencial, "pessoa", None)
             pessoa = relacao.to_object if relacao else None
-            items.append(
-                {
-                    "@id": credencial.absolute_url(),
-                    "UID": credencial.UID(),
-                    "title": credencial.title,
-                    "review_state": api.content.get_state(credencial),
-                    "codigo": getattr(credencial, "codigo", ""),
-                    "nome_snapshot": getattr(
-                        credencial,
-                        "nome_snapshot",
-                        "",
-                    ) or (pessoa.title if pessoa else ""),
-                    "funcao_snapshot": getattr(
-                        credencial,
-                        "funcao_snapshot",
-                        "",
-                    ),
-                    "marca_snapshot": getattr(
-                        credencial,
-                        "marca_snapshot",
-                        "",
-                    ),
-                }
-            )
+            items.append({
+                "@id": credencial.absolute_url(),
+                "UID": credencial.UID(),
+                "title": credencial.title,
+                "review_state": api.content.get_state(credencial),
+                "codigo": getattr(credencial, "codigo", ""),
+                "nome_snapshot": getattr(
+                    credencial,
+                    "nome_snapshot",
+                    "",
+                )
+                or (pessoa.title if pessoa else ""),
+                "funcao_snapshot": getattr(
+                    credencial,
+                    "funcao_snapshot",
+                    "",
+                ),
+                "marca_snapshot": getattr(
+                    credencial,
+                    "marca_snapshot",
+                    "",
+                ),
+            })
         return {"items": items}

@@ -3,11 +3,11 @@
 from Acquisition import aq_parent
 from lx.credenciamentopress.content.credencial import ICredencial
 from lx.credenciamentopress.content.solicitacao import ISolicitacao
+from lx.credenciamentopress.credenciamento import emitir_credencial
 from lx.credenciamentopress.rules import edicao_da_credencial
 from lx.credenciamentopress.rules import edicao_da_solicitacao
 from lx.credenciamentopress.rules import validar_janela
 from lx.credenciamentopress.security import grant_representante
-from lx.credenciamentopress.credenciamento import emitir_credencial
 
 
 def validar_janela_da_solicitacao(solicitacao, event):

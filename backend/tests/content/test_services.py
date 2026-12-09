@@ -1,6 +1,5 @@
 from datetime import date
 from datetime import timedelta
-
 from lx.credenciamentopress.services.people import EditionCredentialsGet
 from lx.credenciamentopress.services.people import MyPersonGet
 from plone import api

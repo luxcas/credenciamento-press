@@ -16,6 +16,16 @@ def grant_representante(empresa, userid):
     _adicionar_papel(empresa, userid, "Representante")
 
 
+def revoke_representante(empresa, userid):
+    """Remove somente o papel de representante deste espaço empresarial."""
+    papeis = list(empresa.get_local_roles_for_userid(userid))
+    if "Representante" not in papeis:
+        return False
+    papeis.remove("Representante")
+    empresa.manage_setLocalRoles(userid, papeis)
+    return True
+
+
 def grant_pessoa(pessoa, credencial, userid):
     """Torna o usuário dono do próprio perfil e da própria credencial."""
     _adicionar_papel(pessoa, userid, "Owner")

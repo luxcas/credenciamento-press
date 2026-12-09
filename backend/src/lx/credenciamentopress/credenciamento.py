@@ -1,17 +1,16 @@
 """Operações de domínio para solicitações e emissão de credenciais."""
 
-from BTrees.Length import Length
 from Acquisition import aq_base
 from Acquisition import aq_parent
-from plone import api
-from zope.annotation.interfaces import IAnnotations
-from zope.component import getUtility
-from zope.intid.interfaces import IIntIds
-from z3c.relationfield import RelationValue
-
+from BTrees.Length import Length
 from lx.credenciamentopress.convites import _como_sistema
 from lx.credenciamentopress.rules import edicao_da_solicitacao
 from lx.credenciamentopress.rules import validar_janela
+from plone import api
+from z3c.relationfield import RelationValue
+from zope.annotation.interfaces import IAnnotations
+from zope.component import getUtility
+from zope.intid.interfaces import IIntIds
 
 
 SEQUENCIA_KEY = "lx.credenciamentopress.credential-sequence"
@@ -41,9 +40,8 @@ def criar_solicitacao(empresa, edicao):
     catalog = api.portal.get_tool("portal_catalog")
     for brain in catalog(portal_type="Solicitacao"):
         existente = brain.getObject()
-        if (
-            aq_base(aq_parent(existente)) is aq_base(empresa)
-            and _solicitacao_edicao(existente, edicao)
+        if aq_base(aq_parent(existente)) is aq_base(empresa) and _solicitacao_edicao(
+            existente, edicao
         ):
             raise SolicitacaoDuplicada(
                 "Esta empresa já possui solicitação para a edição."

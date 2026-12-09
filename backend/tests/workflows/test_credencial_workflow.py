@@ -1,6 +1,5 @@
 from datetime import date
 from datetime import timedelta
-
 from plone import api
 
 import pytest

@@ -71,19 +71,69 @@ function ItemList({ items }: { items: Item[] }) {
   );
 }
 
+function RepresentativeInvitationAcceptance({ token }: { token: string }) {
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+  const accept = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const values = Object.fromEntries(
+      new FormData(event.currentTarget).entries(),
+    );
+    setSaving(true);
+    try {
+      await api('/@aceitar-convite-representante', {
+        method: 'POST',
+        body: JSON.stringify({ token, password: values.password || undefined }),
+      });
+      setMessage('Convite aceito. Você já pode acessar o espaço da empresa.');
+      window.history.replaceState({}, '', '/credenciamento');
+    } catch (reason) {
+      setMessage((reason as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <main className="credential-app">
+      <section className="credential-content">
+        <p className="eyebrow">Convite de representante</p>
+        <h1>Acessar espaço da empresa</h1>
+        <p>
+          Se você já tem uma conta, entre nela antes de aceitar. Para uma conta
+          nova, defina uma senha de pelo menos oito caracteres.
+        </p>
+        <form className="action-form" onSubmit={accept}>
+          <label>
+            Senha (necessária para nova conta)
+            <input name="password" type="password" minLength={8} />
+          </label>
+          <button type="submit" disabled={saving}>
+            {saving ? 'Aceitando…' : 'Aceitar convite'}
+          </button>
+        </form>
+        {message && <p role="status">{message}</p>}
+      </section>
+    </main>
+  );
+}
+
 export function AppShell() {
   const [notice, setNotice] = useState('');
   const [section, setSection] = useState<'empresa' | 'organizador' | 'pessoa'>(
     'empresa',
   );
   const [companyContent, setCompanyContent] = useState<Item[]>([]);
+  const [companyRepresentatives, setCompanyRepresentatives] = useState<{
+    representantes: { userid: string; email: string; title: string }[];
+    convites: { email: string; estado: string }[];
+  }>({ representantes: [], convites: [] });
   const [editions, setEditions] = useState<Item[]>([]);
   const [reviewItems, setReviewItems] = useState<Item[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<Item | null>(null);
   const [selectedEdition, setSelectedEdition] = useState('');
   const [myPerson, setMyPerson] = useState<Item | null>(null);
   const [selectedTab, setSelectedTab] = useState<
-    'marcas' | 'pessoas' | 'solicitacoes'
+    'marcas' | 'pessoas' | 'solicitacoes' | 'representantes'
   >('marcas');
   const [loadingCompany, setLoadingCompany] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -110,6 +160,9 @@ export function AppShell() {
           .then((data) => setCompanyContent(data.items || data['@items'] || []))
           .catch((reason: Error) => setNotice(reason.message))
           .finally(() => setLoadingCompany(false));
+        api(`${company['@id']}/@representantes`)
+          .then(setCompanyRepresentatives)
+          .catch((reason: Error) => setNotice(reason.message));
       }
     }
   }, [items, section]);
@@ -227,6 +280,49 @@ export function AppShell() {
     }
   };
 
+  const submitRepresentativeInvite = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    if (!selectedCompany?.['@id']) return;
+    const values = Object.fromEntries(
+      new FormData(event.currentTarget).entries(),
+    );
+    setSaving(true);
+    try {
+      await api(`${selectedCompany['@id']}/@convidar-representante`, {
+        method: 'POST',
+        body: JSON.stringify({
+          email: values.email,
+          base_url: window.location.origin,
+        }),
+      });
+      setNotice('Convite de representante enviado.');
+      const result = await api(`${selectedCompany['@id']}/@representantes`);
+      setCompanyRepresentatives(result);
+      event.currentTarget.reset();
+    } catch (reason) {
+      setNotice((reason as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const removeRepresentative = async (userid: string) => {
+    if (!selectedCompany?.['@id']) return;
+    try {
+      await api(`${selectedCompany['@id']}/@remover-representante`, {
+        method: 'POST',
+        body: JSON.stringify({ userid }),
+      });
+      const result = await api(`${selectedCompany['@id']}/@representantes`);
+      setCompanyRepresentatives(result);
+      setNotice('Representante removido.');
+    } catch (reason) {
+      setNotice((reason as Error).message);
+    }
+  };
+
   const addPersonToRequest = async (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
@@ -289,6 +385,14 @@ export function AppShell() {
     }
   };
 
+  const representativeToken =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('aceitar-representante')
+      : null;
+  if (representativeToken) {
+    return <RepresentativeInvitationAcceptance token={representativeToken} />;
+  }
+
   return (
     <main className="credential-app">
       <header>
@@ -342,110 +446,184 @@ export function AppShell() {
               >
                 Solicitações
               </button>
+              <button
+                role="tab"
+                aria-selected={selectedTab === 'representantes'}
+                onClick={() => setSelectedTab('representantes')}
+              >
+                Representantes
+              </button>
             </div>
-            <div className="dashboard-grid">
-              <article>
-                <h2>
-                  {selectedTab === 'marcas'
-                    ? 'Marcas'
-                    : selectedTab === 'pessoas'
-                      ? 'Pessoas'
-                      : 'Solicitações'}
-                </h2>
-                {loadingCompany ? (
-                  <p>Carregando…</p>
-                ) : (
+            {selectedTab === 'representantes' ? (
+              <div className="dashboard-grid">
+                <article>
+                  <h2>Representantes da empresa</h2>
                   <ItemList
-                    items={companyContent.filter((item) =>
-                      selectedTab === 'marcas'
-                        ? item['@type'] === 'Marca'
-                        : selectedTab === 'pessoas'
-                          ? item['@type'] === 'Pessoa'
-                          : item['@type'] === 'Solicitacao',
+                    items={companyRepresentatives.representantes.map(
+                      (item) => ({
+                        title: item.title || item.email,
+                        id: item.userid,
+                      }),
                     )}
                   />
-                )}
-              </article>
-              <article>
-                <h2>
-                  {selectedTab === 'marcas'
-                    ? 'Cadastrar marca'
-                    : selectedTab === 'pessoas'
-                      ? 'Convidar pessoa'
-                      : 'Criar solicitação'}
-                </h2>
-                <form
-                  className="action-form"
-                  data-action={
-                    selectedTab === 'marcas'
-                      ? 'Marca'
+                  {companyRepresentatives.representantes.map((item) => (
+                    <div className="decision-row" key={item.userid}>
+                      <span>{item.email}</span>
+                      <button
+                        className="secondary"
+                        onClick={() => removeRepresentative(item.userid)}
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  ))}
+                  <h3>Convites pendentes</h3>
+                  <ItemList
+                    items={companyRepresentatives.convites.map((item) => ({
+                      title: item.email,
+                      id: item.email,
+                    }))}
+                  />
+                </article>
+                <article>
+                  <h2>Convidar representante</h2>
+                  <form
+                    className="action-form"
+                    onSubmit={submitRepresentativeInvite}
+                  >
+                    <label>
+                      E-mail
+                      <input name="email" type="email" required />
+                    </label>
+                    <button type="submit" disabled={saving}>
+                      {saving ? 'Enviando…' : 'Enviar convite'}
+                    </button>
+                  </form>
+                </article>
+              </div>
+            ) : (
+              <div className="dashboard-grid">
+                <article>
+                  <h2>
+                    {selectedTab === 'marcas'
+                      ? 'Marcas'
                       : selectedTab === 'pessoas'
-                        ? 'Pessoa'
-                        : 'Solicitacao'
-                  }
-                  onSubmit={submitCompanyAction}
-                >
-                  {selectedTab === 'marcas' && (
-                    <>
-                      <label>
-                        Nome da marca
-                        <input name="title" required />
-                      </label>
-                      <label>
-                        Tipo de veículo
-                        <select name="tipo" required defaultValue="">
-                          <option value="" disabled>
-                            Selecione
-                          </option>
-                          {[
-                            'agencia',
-                            'site',
-                            'tv',
-                            'radio',
-                            'jornal',
-                            'revista',
-                            'outro',
-                          ].map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </>
+                        ? 'Pessoas'
+                        : 'Solicitações'}
+                  </h2>
+                  {loadingCompany ? (
+                    <p>Carregando…</p>
+                  ) : (
+                    <ItemList
+                      items={companyContent.filter((item) =>
+                        selectedTab === 'marcas'
+                          ? item['@type'] === 'Marca'
+                          : selectedTab === 'pessoas'
+                            ? item['@type'] === 'Pessoa'
+                            : item['@type'] === 'Solicitacao',
+                      )}
+                    />
                   )}
-                  {selectedTab === 'pessoas' && (
-                    <>
-                      <label>
-                        Nome completo
-                        <input name="title" required />
-                      </label>
-                      <label>
-                        E-mail
-                        <input name="email" type="email" required />
-                      </label>
-                      <label>
-                        Função
-                        <input name="funcao" required />
-                      </label>
-                      <label>
-                        Marca
-                        <select name="marca" required defaultValue="">
-                          <option value="" disabled>
-                            Selecione
-                          </option>
-                          {companyContent
-                            .filter((item) => item['@type'] === 'Marca')
-                            .map((item) => (
+                </article>
+                <article>
+                  <h2>
+                    {selectedTab === 'marcas'
+                      ? 'Cadastrar marca'
+                      : selectedTab === 'pessoas'
+                        ? 'Convidar pessoa'
+                        : 'Criar solicitação'}
+                  </h2>
+                  <form
+                    className="action-form"
+                    data-action={
+                      selectedTab === 'marcas'
+                        ? 'Marca'
+                        : selectedTab === 'pessoas'
+                          ? 'Pessoa'
+                          : 'Solicitacao'
+                    }
+                    onSubmit={submitCompanyAction}
+                  >
+                    {selectedTab === 'marcas' && (
+                      <>
+                        <label>
+                          Nome da marca
+                          <input name="title" required />
+                        </label>
+                        <label>
+                          Tipo de veículo
+                          <select name="tipo" required defaultValue="">
+                            <option value="" disabled>
+                              Selecione
+                            </option>
+                            {[
+                              'agencia',
+                              'site',
+                              'tv',
+                              'radio',
+                              'jornal',
+                              'revista',
+                              'outro',
+                            ].map((type) => (
+                              <option key={type} value={type}>
+                                {type}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </>
+                    )}
+                    {selectedTab === 'pessoas' && (
+                      <>
+                        <label>
+                          Nome completo
+                          <input name="title" required />
+                        </label>
+                        <label>
+                          E-mail
+                          <input name="email" type="email" required />
+                        </label>
+                        <label>
+                          Função
+                          <input name="funcao" required />
+                        </label>
+                        <label>
+                          Marca
+                          <select name="marca" required defaultValue="">
+                            <option value="" disabled>
+                              Selecione
+                            </option>
+                            {companyContent
+                              .filter((item) => item['@type'] === 'Marca')
+                              .map((item) => (
+                                <option
+                                  key={item.UID || item['@id']}
+                                  value={item['@id']}
+                                >
+                                  {item.title}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <label>
+                          Edição
+                          <select name="edicao" required defaultValue="">
+                            <option value="" disabled>
+                              Selecione
+                            </option>
+                            {editions.map((item) => (
                               <option
                                 key={item.UID || item['@id']}
-                                value={item['@id']}
+                                value={item.UID || item['@id']}
                               >
                                 {item.title}
                               </option>
                             ))}
-                        </select>
-                      </label>
+                          </select>
+                        </label>
+                      </>
+                    )}
+                    {selectedTab === 'solicitacoes' && (
                       <label>
                         Edição
                         <select name="edicao" required defaultValue="">
@@ -462,82 +640,67 @@ export function AppShell() {
                           ))}
                         </select>
                       </label>
+                    )}
+                    <button type="submit" disabled={saving}>
+                      {saving ? 'Salvando…' : 'Salvar'}
+                    </button>
+                  </form>
+                  {selectedTab === 'solicitacoes' && (
+                    <>
+                      <h3>Adicionar pessoa a uma solicitação</h3>
+                      <form
+                        className="action-form"
+                        onSubmit={addPersonToRequest}
+                      >
+                        <label>
+                          Solicitação
+                          <select name="solicitacao" required defaultValue="">
+                            <option value="" disabled>
+                              Selecione
+                            </option>
+                            {companyContent
+                              .filter((item) => item['@type'] === 'Solicitacao')
+                              .map((item) => (
+                                <option
+                                  key={item.UID || item['@id']}
+                                  value={item['@id']}
+                                >
+                                  {item.title}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <label>
+                          Pessoa
+                          <select name="pessoa" required defaultValue="">
+                            <option value="" disabled>
+                              Selecione
+                            </option>
+                            {companyContent
+                              .filter(
+                                (item) =>
+                                  item['@type'] === 'Pessoa' &&
+                                  item.convite_estado === 'aceito',
+                              )
+                              .map((item) => (
+                                <option
+                                  key={item.UID || item['@id']}
+                                  value={item.UID || ''}
+                                >
+                                  {item.title}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <button type="submit" disabled={saving}>
+                          Adicionar pessoa
+                        </button>
+                      </form>
                     </>
                   )}
-                  {selectedTab === 'solicitacoes' && (
-                    <label>
-                      Edição
-                      <select name="edicao" required defaultValue="">
-                        <option value="" disabled>
-                          Selecione
-                        </option>
-                        {editions.map((item) => (
-                          <option
-                            key={item.UID || item['@id']}
-                            value={item.UID || item['@id']}
-                          >
-                            {item.title}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <button type="submit" disabled={saving}>
-                    {saving ? 'Salvando…' : 'Salvar'}
-                  </button>
-                </form>
-                {selectedTab === 'solicitacoes' && (
-                  <>
-                    <h3>Adicionar pessoa a uma solicitação</h3>
-                    <form className="action-form" onSubmit={addPersonToRequest}>
-                      <label>
-                        Solicitação
-                        <select name="solicitacao" required defaultValue="">
-                          <option value="" disabled>
-                            Selecione
-                          </option>
-                          {companyContent
-                            .filter((item) => item['@type'] === 'Solicitacao')
-                            .map((item) => (
-                              <option
-                                key={item.UID || item['@id']}
-                                value={item['@id']}
-                              >
-                                {item.title}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <label>
-                        Pessoa
-                        <select name="pessoa" required defaultValue="">
-                          <option value="" disabled>
-                            Selecione
-                          </option>
-                          {companyContent
-                            .filter(
-                              (item) =>
-                                item['@type'] === 'Pessoa' &&
-                                item.convite_estado === 'aceito',
-                            )
-                            .map((item) => (
-                              <option
-                                key={item.UID || item['@id']}
-                                value={item.UID || ''}
-                              >
-                                {item.title}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <button type="submit" disabled={saving}>
-                        Adicionar pessoa
-                      </button>
-                    </form>
-                  </>
-                )}
-              </article>
-            </div>
+                </article>
+              </div>
+            )}
           </>
         )}
         <div className="dashboard-grid">

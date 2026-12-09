@@ -1,11 +1,10 @@
 """Templates e envio resiliente das notificações do credenciamento."""
 
-import logging
-
 from Acquisition import aq_parent
+from lx.credenciamentopress.content.credencial import ICredencial
 from plone import api
 
-from lx.credenciamentopress.content.credencial import ICredencial
+import logging
 
 
 logger = logging.getLogger("lx.credenciamentopress.notificacoes")
@@ -106,3 +105,13 @@ def enviar_email_convite(pessoa, url):
         f"{url}\n"
     )
     _enviar(pessoa.email, "Convite para credenciamento de imprensa", corpo)
+
+
+def enviar_email_convite_representante(empresa, email, url):
+    """Envia link de aceite para convite de representante da empresa."""
+    corpo = (
+        f"Você foi convidado para representar a empresa {empresa.title}.\n\n"
+        "Acesse o link para aceitar o convite e obter acesso ao espaço da empresa:\n"
+        f"{url}\n"
+    )
+    _enviar(email, "Convite de representante — credenciamento de imprensa", corpo)

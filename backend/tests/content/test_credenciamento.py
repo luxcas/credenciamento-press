@@ -1,13 +1,12 @@
+from Acquisition import aq_base
 from datetime import date
 from datetime import timedelta
-
-from Acquisition import aq_base
-from lx.credenciamentopress.credenciamento import SolicitacaoDuplicada
 from lx.credenciamentopress.credenciamento import adicionar_pessoa
 from lx.credenciamentopress.credenciamento import criar_solicitacao
 from lx.credenciamentopress.credenciamento import decidir_credencial
 from lx.credenciamentopress.credenciamento import reenviar_credencial
 from lx.credenciamentopress.credenciamento import revogar_credencial
+from lx.credenciamentopress.credenciamento import SolicitacaoDuplicada
 from lx.credenciamentopress.rules import JanelaFechada
 from plone import api
 
@@ -57,9 +56,7 @@ class TestSolicitacoes:
         pessoa.convite_estado = "aceito"
         return edicao, empresa, pessoa
 
-    def test_uma_solicitacao_por_empresa_e_edicao(
-        self, portal, fazer_relacao
-    ):
+    def test_uma_solicitacao_por_empresa_e_edicao(self, portal, fazer_relacao):
         edicao, empresa, _ = self._montar(portal, fazer_relacao)
 
         solicitacao = criar_solicitacao(empresa, edicao)
@@ -68,9 +65,7 @@ class TestSolicitacoes:
         with pytest.raises(SolicitacaoDuplicada):
             criar_solicitacao(empresa, edicao)
 
-    def test_adicionar_pessoa_cria_credencial_pendente(
-        self, portal, fazer_relacao
-    ):
+    def test_adicionar_pessoa_cria_credencial_pendente(self, portal, fazer_relacao):
         edicao, empresa, pessoa = self._montar(portal, fazer_relacao)
         solicitacao = criar_solicitacao(empresa, edicao)
 
@@ -80,9 +75,7 @@ class TestSolicitacoes:
         assert api.content.get_state(credencial) == "pendente"
         assert aq_base(credencial.pessoa.to_object) is aq_base(pessoa)
 
-    def test_nao_adiciona_pessoa_de_outra_empresa(
-        self, portal, fazer_relacao
-    ):
+    def test_nao_adiciona_pessoa_de_outra_empresa(self, portal, fazer_relacao):
         edicao, empresa, _ = self._montar(portal, fazer_relacao)
         _, outra_empresa, outra_pessoa = self._montar(
             portal, fazer_relacao, suffix="outra"
@@ -93,9 +86,7 @@ class TestSolicitacoes:
         with pytest.raises(ValueError, match="pertencer à empresa"):
             adicionar_pessoa(solicitacao, outra_pessoa)
 
-    def test_inclusao_com_janela_fechada_e_recusada(
-        self, portal, fazer_relacao
-    ):
+    def test_inclusao_com_janela_fechada_e_recusada(self, portal, fazer_relacao):
         edicao, empresa, pessoa = self._montar(portal, fazer_relacao)
         solicitacao = criar_solicitacao(empresa, edicao)
         api.content.transition(edicao, "encerrar")
@@ -167,9 +158,7 @@ class TestSolicitacoes:
         decidir_credencial(terceira, "aprovar")
         assert terceira.codigo == f"{hoje.year}-0002"
 
-    def test_reenvio_e_lista_viva_apos_conclusao(
-        self, portal, fazer_relacao
-    ):
+    def test_reenvio_e_lista_viva_apos_conclusao(self, portal, fazer_relacao):
         edicao, empresa, pessoa = self._montar(portal, fazer_relacao)
         solicitacao = criar_solicitacao(empresa, edicao)
         rejeitada = adicionar_pessoa(solicitacao, pessoa)
