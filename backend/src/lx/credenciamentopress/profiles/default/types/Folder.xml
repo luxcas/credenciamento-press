@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<object xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+        meta_type="Dexterity FTI"
+        name="Folder"
+        i18n:domain="lx.credenciamentopress"
+>
+  <!-- Reabilita o Folder na raiz para a estrutura /edicoes e /empresas -->
+  <property name="global_allow">True</property>
+</object>

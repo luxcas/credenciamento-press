@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <records interface="lx.credenciamentopress.vocabularies.tipos_veiculo.ITiposVeiculoSettings"
+           prefix="lx.credenciamentopress"
+  >
+    <value key="tipos_veiculo">
+      <element>agência</element>
+      <element>site</element>
+      <element>TV</element>
+      <element>rádio</element>
+      <element>jornal</element>
+      <element>revista</element>
+      <element>outro</element>
+    </value>
+  </records>
+</registry>

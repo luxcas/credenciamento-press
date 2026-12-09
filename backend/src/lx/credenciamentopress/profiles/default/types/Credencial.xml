@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<object xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+        meta_type="Dexterity FTI"
+        name="Credencial"
+        i18n:domain="lx.credenciamentopress"
+>
+  <property name="title"
+            i18n:translate=""
+  >Credencial</property>
+  <property name="description"
+            i18n:translate=""
+  >Credencial nominal de uma pessoa em uma edição.</property>
+
+  <property name="allow_discussion">False</property>
+  <property name="factory">Credencial</property>
+  <property name="icon_expr">string:contenttype/document</property>
+  <property name="link_target" />
+
+  <property name="allowed_content_types" />
+  <property name="filter_content_types">False</property>
+  <property name="global_allow">False</property>
+
+  <property name="add_permission">cmf.ManagePortal</property>
+  <property name="klass">lx.credenciamentopress.content.credencial.Credencial</property>
+  <property name="model_file" />
+  <property name="model_source" />
+  <property name="schema">lx.credenciamentopress.content.credencial.ICredencial</property>
+
+  <property name="behaviors"
+            purge="false"
+  >
+    <element value="plone.dublincore" />
+    <element value="plone.namefromtitle" />
+    <element value="plone.excludefromnavigation" />
+    <element value="plone.shortname" />
+    <element value="plone.relateditems" />
+    <element value="plone.locking" />
+  </property>
+
+  <property name="add_view_expr">string:${folder_url}/++add++Credencial</property>
+  <property name="default_view">view</property>
+  <property name="default_view_fallback">False</property>
+  <property name="immediate_view">view</property>
+  <property name="view_methods">
+    <element value="view" />
+  </property>
+
+  <alias from="(Default)"
+         to="(dynamic view)"
+  />
+  <alias from="edit"
+         to="@@edit"
+  />
+  <alias from="sharing"
+         to="@@sharing"
+  />
+  <alias from="view"
+         to="(selected layout)"
+  />
+
+  <action action_id="view"
+          category="object"
+          condition_expr=""
+          icon_expr="string:toolbar-action/view"
+          title="View"
+          url_expr="string:${object_url}"
+          visible="True"
+          i18n:attributes="title"
+  >
+    <permission value="View" />
+  </action>
+  <action action_id="edit"
+          category="object"
+          condition_expr=""
+          icon_expr="string:toolbar-action/edit"
+          title="Edit"
+          url_expr="string:${object_url}/edit"
+          visible="True"
+          i18n:attributes="title"
+  >
+    <permission value="Modify portal content" />
+  </action>
+
+</object>

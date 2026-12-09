@@ -2,9 +2,9 @@
 
 ## 1. Fundação do backend
 
-- [ ] 1.1 Criar os content types `Edicao`, `Empresa`, `Marca`, `Pessoa`, `Solicitacao` e `Credencial` no pacote `lx.credenciamentopress`, com schemas, campos e relações do design (D1); verificar com teste de instalação que cada tipo é registrado e criável.
-- [ ] 1.2 Registrar o vocabulário `lx.credenciamentopress.tipos_veiculo` no registry com os termos padrão (agência, site, TV, rádio, jornal, revista, outro) e painel de controle para edição; verificar que o vocabulário retorna os termos e que um termo novo persiste.
-- [ ] 1.3 Criar a estrutura de conteúdo `/edicoes` e `/empresas` no setuphandler e documentar o modelo em `docs/`; verificar que, após instalar o pacote, as duas pastas existem com as permissões corretas.
+- [x] 1.1 Criar os content types `Edicao`, `Empresa`, `Marca`, `Pessoa`, `Solicitacao` e `Credencial` no pacote `lx.credenciamentopress`, com schemas, campos e relações do design (D1); verificar com teste de instalação que cada tipo é registrado e criável.
+- [x] 1.2 Registrar o vocabulário `lx.credenciamentopress.tipos_veiculo` no registry com os termos padrão (agência, site, TV, rádio, jornal, revista, outro) e painel de controle para edição; verificar que o vocabulário retorna os termos e que um termo novo persiste.
+- [x] 1.3 Criar a estrutura de conteúdo `/edicoes` e `/empresas` no setuphandler e documentar o modelo em `docs/`; verificar que, após instalar o pacote, as duas pastas existem com as permissões corretas.
 
 ## 2. Workflows e permissões
 

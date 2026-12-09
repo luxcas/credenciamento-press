@@ -1,0 +1,9 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    i18n_domain="lx.credenciamentopress"
+    >
+
+  <include package="plone.dexterity" />
+
+</configure>

@@ -1,5 +1,12 @@
-<configure xmlns="http://namespaces.zope.org/zope">
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    i18n_domain="lx.credenciamentopress"
+    >
 
-  <!-- -*- extra stuff goes here -*- -->
+  <utility
+      component=".tipos_veiculo.tipos_veiculo_vocabulary"
+      name="lx.credenciamentopress.tipos_veiculo"
+      provides="zope.schema.interfaces.IVocabularyFactory"
+      />
 
 </configure>

@@ -2,9 +2,25 @@
 <object meta_type="Plone Types Tool"
         name="portal_types"
 >
-  <!--
   <object meta_type="Dexterity FTI"
-          name="MyType"
+          name="Edicao"
   />
--->
+  <object meta_type="Dexterity FTI"
+          name="Empresa"
+  />
+  <object meta_type="Dexterity FTI"
+          name="Marca"
+  />
+  <object meta_type="Dexterity FTI"
+          name="Pessoa"
+  />
+  <object meta_type="Dexterity FTI"
+          name="Solicitacao"
+  />
+  <object meta_type="Dexterity FTI"
+          name="Credencial"
+  />
+  <object meta_type="Dexterity FTI"
+          name="Folder"
+  />
 </object>
