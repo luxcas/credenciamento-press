@@ -7,6 +7,7 @@ from lx.credenciamentopress.rules import edicao_da_credencial
 from lx.credenciamentopress.rules import edicao_da_solicitacao
 from lx.credenciamentopress.rules import validar_janela
 from lx.credenciamentopress.security import grant_representante
+from lx.credenciamentopress.credenciamento import emitir_credencial
 
 
 def validar_janela_da_solicitacao(solicitacao, event):
@@ -44,3 +45,11 @@ def reindexar_solicitacao_apos_transicao(credencial, event):
     if not ICredencial.providedBy(credencial):
         return
     _reindexar_solicitacao(aq_parent(credencial))
+
+
+def emitir_credencial_ao_aprovar(credencial, event):
+    """Emite código e snapshot no mesmo commit da aprovação."""
+    if not ICredencial.providedBy(credencial):
+        return
+    if getattr(event.new_state, "id", None) == "aprovada":
+        emitir_credencial(credencial)

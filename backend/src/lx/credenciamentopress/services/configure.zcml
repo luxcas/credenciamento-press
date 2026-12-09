@@ -43,4 +43,36 @@
       name="@remover-pessoa"
       />
 
+  <plone:service
+      method="POST"
+      factory=".people.CreateSolicitationPost"
+      for="lx.credenciamentopress.content.empresa.IEmpresa"
+      permission="zope2.View"
+      name="@solicitacoes"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.AddPersonToSolicitationPost"
+      for="lx.credenciamentopress.content.solicitacao.ISolicitacao"
+      permission="zope2.View"
+      name="@adicionar-pessoa"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.ResubmitCredentialPost"
+      for="lx.credenciamentopress.content.credencial.ICredencial"
+      permission="zope2.View"
+      name="@reenviar"
+      />
+
+  <plone:service
+      method="POST"
+      factory=".people.RevokeCredentialPost"
+      for="lx.credenciamentopress.content.credencial.ICredencial"
+      permission="zope2.View"
+      name="@remover-credencial"
+      />
+
 </configure>

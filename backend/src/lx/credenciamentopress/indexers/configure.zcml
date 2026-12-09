@@ -26,5 +26,10 @@
            Products.DCWorkflow.interfaces.IAfterTransitionEvent"
       handler="lx.credenciamentopress.subscribers.reindexar_solicitacao_apos_transicao"
       />
+  <subscriber
+      for="lx.credenciamentopress.content.credencial.ICredencial
+           Products.DCWorkflow.interfaces.IAfterTransitionEvent"
+      handler="lx.credenciamentopress.subscribers.emitir_credencial_ao_aprovar"
+      />
 
 </configure>

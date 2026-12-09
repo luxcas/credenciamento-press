@@ -11,6 +11,10 @@ from lx.credenciamentopress.convites import enviar_convite
 from lx.credenciamentopress.convites import recusar_convite
 from lx.credenciamentopress.convites import remover_pessoa
 from lx.credenciamentopress.convites import sair_da_empresa
+from lx.credenciamentopress.credenciamento import adicionar_pessoa
+from lx.credenciamentopress.credenciamento import criar_solicitacao
+from lx.credenciamentopress.credenciamento import reenviar_credencial
+from lx.credenciamentopress.credenciamento import revogar_credencial
 from lx.credenciamentopress.rules import JanelaFechada
 
 
@@ -112,3 +116,68 @@ class RemovePersonPost(Service):
         except ValueError as exc:
             return _erro(self.request, 400, str(exc))
         return {"estado": self.context.convite_estado}
+
+
+class CreateSolicitationPost(Service):
+    """Cria a solicitação da empresa para uma edição."""
+
+    def reply(self):
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=self.context):
+            raise Forbidden("Sem permissão para criar solicitações nesta empresa.")
+        data = json_body(self.request)
+        edicao = api.content.get(UID=data.get("edicao"))
+        if edicao is None:
+            raise BadRequest("Informe a UID de uma edição válida.")
+        try:
+            solicitacao = criar_solicitacao(self.context, edicao)
+        except (ValueError, JanelaFechada) as exc:
+            return _erro(self.request, 400, str(exc))
+        return {"@id": solicitacao.absolute_url(), "UID": solicitacao.UID()}
+
+
+class AddPersonToSolicitationPost(Service):
+    """Inclui uma pessoa aceita na solicitação, inicialmente pendente."""
+
+    def reply(self):
+        empresa = self.context.aq_parent
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=empresa):
+            raise Forbidden("Sem permissão para alterar esta solicitação.")
+        data = json_body(self.request)
+        pessoa = api.content.get(UID=data.get("pessoa"))
+        if pessoa is None:
+            raise BadRequest("Informe a UID de uma pessoa válida.")
+        if pessoa.convite_estado != "aceito":
+            return _erro(self.request, 400, "A pessoa precisa aceitar o convite.")
+        try:
+            credencial = adicionar_pessoa(self.context, pessoa)
+        except (ValueError, JanelaFechada) as exc:
+            return _erro(self.request, 400, str(exc))
+        return {"@id": credencial.absolute_url(), "UID": credencial.UID()}
+
+
+class ResubmitCredentialPost(Service):
+    """Reenvia para análise uma credencial rejeitada."""
+
+    def reply(self):
+        empresa = self.context.aq_parent.aq_parent
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=empresa):
+            raise Forbidden("Sem permissão para reenviar esta pessoa.")
+        try:
+            reenviar_credencial(self.context)
+        except (ValueError, JanelaFechada) as exc:
+            return _erro(self.request, 400, str(exc))
+        return {"estado": api.content.get_state(self.context)}
+
+
+class RevokeCredentialPost(Service):
+    """Remove a pessoa desta edição sem apagar histórico."""
+
+    def reply(self):
+        empresa = self.context.aq_parent.aq_parent
+        if not api.user.has_permission(MANAGE_EMPRESA, obj=empresa):
+            raise Forbidden("Sem permissão para remover esta pessoa.")
+        try:
+            revogar_credencial(self.context)
+        except ValueError as exc:
+            return _erro(self.request, 400, str(exc))
+        return {"estado": api.content.get_state(self.context)}

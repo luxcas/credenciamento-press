@@ -21,11 +21,11 @@
 
 ## 4. Credenciamento e credenciais
 
-- [ ] 4.1 Implementar a criação da `Solicitacao` por empresa × edição (máximo uma) e a inclusão de pessoas; verificar com teste que a segunda solicitação é recusada e que as pessoas entram como `pendente`.
-- [ ] 4.2 Implementar aprovação e rejeição por pessoa, com decisões independentes e transições de workflow; verificar com teste que decidir uma pessoa não altera o estado das demais.
-- [ ] 4.3 Implementar a geração da `Credencial` na aprovação, com código `{ano}-{sequencial:04d}` único por edição e snapshot de nome/função/marca; verificar com teste de unicidade e de conteúdo do snapshot.
-- [ ] 4.4 Implementar o reenvio de pessoa rejeitada e as mudanças após a conclusão (adicionar como pendente, remover revogando), respeitando a janela; verificar com testes de reenvio, inclusão e remoção pós-conclusão.
-- [ ] 4.5 Restringir a visibilidade da credencial à própria pessoa e ao organizador, negando acesso anônimo e sem rota pública; verificar com testes de acesso que pessoa e organizador veem e anônimo recebe negação.
+- [x] 4.1 Implementar a criação da `Solicitacao` por empresa × edição (máximo uma) e a inclusão de pessoas; verificar com teste que a segunda solicitação é recusada e que as pessoas entram como `pendente`.
+- [x] 4.2 Implementar aprovação e rejeição por pessoa, com decisões independentes e transições de workflow; verificar com teste que decidir uma pessoa não altera o estado das demais.
+- [x] 4.3 Implementar a geração da `Credencial` na aprovação, com código `{ano}-{sequencial:04d}` único por edição e snapshot de nome/função/marca; verificar com teste de unicidade e de conteúdo do snapshot.
+- [x] 4.4 Implementar o reenvio de pessoa rejeitada e as mudanças após a conclusão (adicionar como pendente, remover revogando), respeitando a janela; verificar com testes de reenvio, inclusão e remoção pós-conclusão.
+- [x] 4.5 Restringir a visibilidade da credencial à própria pessoa e ao organizador, negando acesso anônimo e sem rota pública; verificar com testes de acesso que pessoa e organizador veem e anônimo recebe negação.
 
 ## 5. Notificações
 

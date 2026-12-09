@@ -187,6 +187,9 @@ class TestPermissoes:
             dados["edicao"],
         ):
             assert not api.user.has_permission("View", user=anonimo, obj=obj)
+            assert not api.user.has_permission(
+                "Access contents information", user=anonimo, obj=obj
+            )
 
     def test_membro_autenticado_so_ve_edicao_aberta(self, portal, fazer_relacao):
         dados = self._montar(portal, fazer_relacao)
