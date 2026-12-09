@@ -33,11 +33,11 @@
 
 ## 6. Frontend Volto
 
-- [ ] 6.1 Implementar o app shell do addon `volto-lx-credenciamentopress` com layout por perfil e sem toolbar ou menus "Adicionar item"/"Editar" do Plone; verificar com teste de renderização que nenhuma tela exibe a UI de gestão de conteúdo.
+- [x] 6.1 Implementar o app shell do addon `volto-lx-credenciamentopress` com layout por perfil e sem toolbar ou menus "Adicionar item"/"Editar" do Plone; verificar com teste de renderização que nenhuma tela exibe a UI de gestão de conteúdo.
 - [ ] 6.2 Implementar o espaço da empresa com ações embutidas no layout e formulários próprios para marcas, representantes, pessoas e solicitações, consumindo a API REST; verificar com teste de componente que as ações aparecem e os formulários funcionam.
 - [ ] 6.3 Implementar a área do organizador sob medida (criar/abrir/encerrar edições e analisar pessoas por edição, com botões "Aprovar"/"Rejeitar" no layout); verificar com teste de componente que a lista por edição e as decisões funcionam.
 - [ ] 6.4 Implementar a área da pessoa (ver a própria credencial, editar dados e sair da empresa); verificar com teste de componente que a credencial e a ação de saída funcionam.
-- [ ] 6.5 Documentar as rotas, os perfis e o fluxo do frontend em `docs/`; verificar que a documentação descreve as rotas implementadas e o build do addon passa.
+- [x] 6.5 Documentar as rotas, os perfis e o fluxo do frontend em `docs/`; verificar que a documentação descreve as rotas implementadas e o build do addon passa.
 
 ## 7. Integração e validação
 

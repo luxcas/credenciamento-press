@@ -1,0 +1,132 @@
+body.credential-app-active #toolbar,
+body.credential-app-active .toolbar,
+body.credential-app-active .breadcrumbs,
+body.credential-app-active .content-header-actions {
+  display: none !important;
+}
+
+.credential-app {
+  min-height: 100vh;
+  background: #f3f6f8;
+  color: #183044;
+  font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.credential-app header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  background: #123b56;
+  color: white;
+}
+
+.credential-app header a {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  font-weight: 700;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.credential-app button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  margin: 4px;
+  background: #087e8b;
+  color: white;
+  cursor: pointer;
+}
+
+.credential-app header button {
+  background: transparent;
+}
+.credential-app button.secondary {
+  background: #e1eaee;
+  color: #123b56;
+}
+.brand-mark {
+  padding: 9px;
+  border-radius: 8px;
+  background: #087e8b;
+}
+.credential-content {
+  max-width: 1100px;
+  padding: 0 24px;
+  margin: 48px auto;
+}
+.credential-content h1 {
+  margin: 4px 0 8px;
+  font-size: 2.4rem;
+}
+.eyebrow {
+  color: #087e8b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 28px 0;
+}
+.dashboard-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.dashboard-grid article {
+  padding: 24px;
+  border: 1px solid #e4eaee;
+  border-radius: 12px;
+  background: white;
+}
+.credential-list {
+  padding: 0;
+  list-style: none;
+}
+.credential-list li,
+.decision-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #e4eaee;
+  gap: 12px;
+}
+.action-form form {
+  display: grid;
+  padding: 12px;
+  background: white;
+  gap: 10px;
+}
+.action-form label {
+  display: grid;
+  gap: 4px;
+}
+.credential-app footer {
+  padding: 24px;
+  color: #637786;
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .credential-app header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .credential-app header nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .credential-content {
+    margin-top: 28px;
+  }
+  .credential-content h1 {
+    font-size: 1.8rem;
+  }
+}
