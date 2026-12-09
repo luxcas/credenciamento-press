@@ -8,9 +8,9 @@
 
 ## 2. Workflows e permissões
 
-- [ ] 2.1 Definir o workflow da `Credencial` (`pendente → aprovada | rejeitada`, `rejeitada → pendente`, `aprovada → revogada`) e o indexer do estado agregado da `Solicitacao`; verificar com testes de transição que cada estado e o agregado "em análise"/"concluída" ficam corretos.
-- [ ] 2.2 Criar o papel global `Organizador` e o papel local `Representante` na `Empresa`, com as permissões do design (D5), e o papel de pessoa dona do próprio `Pessoa`/`Credencial`; verificar com testes de acesso que organizador, representante, pessoa e anônimo têm exatamente os poderes previstos.
-- [ ] 2.3 Implementar a validação da janela da edição (estado aberto + datas) em criar solicitação, adicionar credencial e convidar pessoa, permitindo decisões com a janela fechada; verificar com testes de data/estado cobrindo antes, dentro, depois e reabertura.
+- [x] 2.1 Definir o workflow da `Credencial` (`pendente → aprovada | rejeitada`, `rejeitada → pendente`, `aprovada → revogada`) e o indexer do estado agregado da `Solicitacao`; verificar com testes de transição que cada estado e o agregado "em análise"/"concluída" ficam corretos.
+- [x] 2.2 Criar o papel global `Organizador` e o papel local `Representante` na `Empresa`, com as permissões do design (D5), e o papel de pessoa dona do próprio `Pessoa`/`Credencial`; verificar com testes de acesso que organizador, representante, pessoa e anônimo têm exatamente os poderes previstos.
+- [x] 2.3 Implementar a validação da janela da edição (estado aberto + datas) em criar solicitação, adicionar credencial e convidar pessoa, permitindo decisões com a janela fechada; verificar com testes de data/estado cobrindo antes, dentro, depois e reabertura.
 
 ## 3. Contas, convites e vínculo
 

@@ -24,7 +24,7 @@
   <property name="filter_content_types">True</property>
   <property name="global_allow">True</property>
 
-  <property name="add_permission">cmf.ManagePortal</property>
+  <property name="add_permission">lx.credenciamentopress.addEmpresa</property>
   <property name="klass">lx.credenciamentopress.content.empresa.Empresa</property>
   <property name="model_file" />
   <property name="model_source" />

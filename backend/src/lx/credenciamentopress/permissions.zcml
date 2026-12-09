@@ -1,5 +1,49 @@
 <configure xmlns="http://namespaces.zope.org/zope">
 
-  <!-- -*- extra stuff goes here -*- -->
+  <!-- Permissions for the credentialing domain -->
+  <permission
+      id="lx.credenciamentopress.addEdicao"
+      title="lx.credenciamentopress: Add Edicao"
+      />
+  <permission
+      id="lx.credenciamentopress.addEmpresa"
+      title="lx.credenciamentopress: Add Empresa"
+      />
+  <permission
+      id="lx.credenciamentopress.addMarca"
+      title="lx.credenciamentopress: Add Marca"
+      />
+  <permission
+      id="lx.credenciamentopress.addPessoa"
+      title="lx.credenciamentopress: Add Pessoa"
+      />
+  <permission
+      id="lx.credenciamentopress.addSolicitacao"
+      title="lx.credenciamentopress: Add Solicitacao"
+      />
+  <permission
+      id="lx.credenciamentopress.addCredencial"
+      title="lx.credenciamentopress: Add Credencial"
+      />
+  <permission
+      id="lx.credenciamentopress.manageEdicao"
+      title="lx.credenciamentopress: Manage Edicao"
+      />
+  <permission
+      id="lx.credenciamentopress.manageEmpresa"
+      title="lx.credenciamentopress: Manage Empresa"
+      />
+  <permission
+      id="lx.credenciamentopress.reviewCredencial"
+      title="lx.credenciamentopress: Review Credencial"
+      />
+  <permission
+      id="lx.credenciamentopress.submitCredencial"
+      title="lx.credenciamentopress: Submit Credencial"
+      />
+  <permission
+      id="lx.credenciamentopress.revokeCredencial"
+      title="lx.credenciamentopress: Revoke Credencial"
+      />
 
 </configure>

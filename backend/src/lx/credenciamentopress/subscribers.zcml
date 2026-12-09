@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    i18n_domain="lx.credenciamentopress"
+    >
+
+  <!-- Janela da edição ao criar solicitação -->
+  <subscriber
+      for="lx.credenciamentopress.content.solicitacao.ISolicitacao
+           zope.lifecycleevent.interfaces.IObjectAddedEvent"
+      handler=".subscribers.validar_janela_da_solicitacao"
+      />
+
+  <!-- Janela da edição ao incluir credencial/pessoa -->
+  <subscriber
+      for="lx.credenciamentopress.content.credencial.ICredencial
+           zope.lifecycleevent.interfaces.IObjectAddedEvent"
+      handler=".subscribers.validar_janela_da_credencial"
+      />
+
+  <!-- Criador da empresa vira representante -->
+  <subscriber
+      for="lx.credenciamentopress.content.empresa.IEmpresa
+           zope.lifecycleevent.interfaces.IObjectAddedEvent"
+      handler=".subscribers.grant_representante_ao_criador"
+      />
+
+</configure>

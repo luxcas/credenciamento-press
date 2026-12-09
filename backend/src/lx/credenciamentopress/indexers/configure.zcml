@@ -1,7 +1,30 @@
-<configure xmlns="http://namespaces.zope.org/zope">
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone"
+    i18n_domain="lx.credenciamentopress"
+    >
 
-  <!-- Indexers/Metadata -->
+  <!-- Indexer do estado agregado da solicitação -->
+  <adapter
+      factory=".solicitacao.estado_agregado"
+      name="estado_agregado"
+      />
 
-  <!-- -*- extra stuff goes here -*- -->
+  <!-- Reindexa a solicitação quando suas credenciais mudam -->
+  <subscriber
+      for="lx.credenciamentopress.content.credencial.ICredencial
+           zope.lifecycleevent.interfaces.IObjectAddedEvent"
+      handler="lx.credenciamentopress.subscribers.reindexar_solicitacao_ao_adicionar_credencial"
+      />
+  <subscriber
+      for="lx.credenciamentopress.content.credencial.ICredencial
+           zope.lifecycleevent.interfaces.IObjectRemovedEvent"
+      handler="lx.credenciamentopress.subscribers.reindexar_solicitacao_ao_remover_credencial"
+      />
+  <subscriber
+      for="lx.credenciamentopress.content.credencial.ICredencial
+           Products.DCWorkflow.interfaces.IAfterTransitionEvent"
+      handler="lx.credenciamentopress.subscribers.reindexar_solicitacao_apos_transicao"
+      />
 
 </configure>

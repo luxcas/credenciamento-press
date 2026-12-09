@@ -1,6 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rolemap>
+  <roles>
+    <role name="Organizador" />
+    <role name="Representante" />
+  </roles>
   <permissions>
-    <!-- -*- extra stuff goes here -*- -->
+    <permission acquire="False"
+                name="lx.credenciamentopress: Add Edicao"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Add Empresa"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Add Marca"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Add Pessoa"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Add Solicitacao"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Add Credencial"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Manage Edicao"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Manage Empresa"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Review Credencial"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Submit Credencial"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
+    <permission acquire="False"
+                name="lx.credenciamentopress: Revoke Credencial"
+    >
+      <role name="Manager" />
+      <role name="Organizador" />
+      <role name="Representante" />
+    </permission>
   </permissions>
 </rolemap>

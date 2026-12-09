@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<object meta_type="Plone Workflow Tool"
+        name="portal_workflow"
+>
+  <object meta_type="Workflow"
+          name="credencial_workflow"
+  />
+  <object meta_type="Workflow"
+          name="edicao_workflow"
+  />
+  <object meta_type="Workflow"
+          name="interno_workflow"
+  />
+  <bindings>
+    <type type_id="Edicao">
+      <bound-workflow workflow_id="edicao_workflow" />
+    </type>
+    <type type_id="Credencial">
+      <bound-workflow workflow_id="credencial_workflow" />
+    </type>
+    <type type_id="Empresa">
+      <bound-workflow workflow_id="interno_workflow" />
+    </type>
+    <type type_id="Marca">
+      <bound-workflow workflow_id="interno_workflow" />
+    </type>
+    <type type_id="Pessoa">
+      <bound-workflow workflow_id="interno_workflow" />
+    </type>
+    <type type_id="Solicitacao">
+      <bound-workflow workflow_id="interno_workflow" />
+    </type>
+    <type type_id="Folder">
+      <bound-workflow workflow_id="interno_workflow" />
+    </type>
+  </bindings>
+</object>

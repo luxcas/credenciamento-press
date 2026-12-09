@@ -20,7 +20,7 @@
   <property name="filter_content_types">True</property>
   <property name="global_allow">True</property>
 
-  <property name="add_permission">cmf.ManagePortal</property>
+  <property name="add_permission">lx.credenciamentopress.addEdicao</property>
   <property name="klass">lx.credenciamentopress.content.edicao.Edicao</property>
   <property name="model_file" />
   <property name="model_source" />

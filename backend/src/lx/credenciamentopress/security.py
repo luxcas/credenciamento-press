@@ -1,0 +1,28 @@
+"""Atribuição de papéis locais do credenciamento."""
+
+from plone import api
+
+
+def _adicionar_papel(obj, userid, papel):
+    atuais = list(obj.get_local_roles_for_userid(userid))
+    if papel in atuais:
+        return
+    atuais.append(papel)
+    obj.manage_setLocalRoles(userid, atuais)
+
+
+def grant_representante(empresa, userid):
+    """Torna o usuário representante da empresa."""
+    _adicionar_papel(empresa, userid, "Representante")
+
+
+def grant_pessoa(pessoa, credencial, userid):
+    """Torna o usuário dono do próprio perfil e da própria credencial."""
+    _adicionar_papel(pessoa, userid, "Owner")
+    if credencial is not None:
+        _adicionar_papel(credencial, userid, "Owner")
+
+
+def grant_organizador(userid):
+    """Concede o papel global de organizador."""
+    api.user.grant_roles(username=userid, roles=["Organizador"])

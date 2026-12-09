@@ -1,4 +1,5 @@
 from datetime import date
+from datetime import timedelta
 
 from lx.credenciamentopress.content.credencial import ICredencial
 from lx.credenciamentopress.content.edicao import IEdicao
@@ -41,14 +42,16 @@ class TestContentTypes:
             assert type_name in portal_types.objectIds()
 
     def test_types_creatable(self, portal):
+        hoje = date.today()
         edicao = api.content.create(
             container=portal["edicoes"],
             type="Edicao",
             id="edicao-teste",
             title="Edição teste",
-            data_abertura=date(2026, 1, 1),
-            data_fechamento=date(2026, 12, 31),
+            data_abertura=hoje - timedelta(days=1),
+            data_fechamento=hoje + timedelta(days=1),
         )
+        api.content.transition(edicao, "abrir")
         assert IEdicao.providedBy(edicao)
 
         empresa = api.content.create(
@@ -78,8 +81,8 @@ class TestContentTypes:
             title="Ana",
             email="ana@example.com",
             funcao="Repórter",
+            marca=relation_for(marca),
         )
-        pessoa.marca = relation_for(marca)
         assert IPessoa.providedBy(pessoa)
 
         solicitacao = api.content.create(
@@ -87,8 +90,8 @@ class TestContentTypes:
             type="Solicitacao",
             id="solicitacao-teste",
             title="Solicitação teste",
+            edicao=relation_for(edicao),
         )
-        solicitacao.edicao = relation_for(edicao)
         assert ISolicitacao.providedBy(solicitacao)
 
         credencial = api.content.create(
@@ -96,10 +99,11 @@ class TestContentTypes:
             type="Credencial",
             id="credencial-teste",
             title="Credencial teste",
+            pessoa=relation_for(pessoa),
             codigo="2026-0001",
             nome_snapshot="Ana",
             funcao_snapshot="Repórter",
             marca_snapshot="G1",
         )
-        credencial.pessoa = relation_for(pessoa)
         assert ICredencial.providedBy(credencial)
+        assert solicitacao.estado_agregado() == "em_analise"

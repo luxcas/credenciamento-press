@@ -22,7 +22,7 @@
   <property name="filter_content_types">True</property>
   <property name="global_allow">False</property>
 
-  <property name="add_permission">cmf.ManagePortal</property>
+  <property name="add_permission">lx.credenciamentopress.addSolicitacao</property>
   <property name="klass">lx.credenciamentopress.content.solicitacao.Solicitacao</property>
   <property name="model_file" />
   <property name="model_source" />

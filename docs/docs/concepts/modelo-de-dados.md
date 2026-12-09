@@ -40,3 +40,23 @@ Marca 1 --- N Pessoa
 ## Tipos de veículo
 
 Os tipos de veículo ficam no vocabulário `lx.credenciamentopress.tipos_veiculo`, editável no painel de controle **Tipos de veículo** em `/@@tipos-veiculo`. Os termos padrão são: agência, site, TV, rádio, jornal, revista e outro.
+
+## Workflows
+
+- `Edicao`: `rascunho → aberta → encerrada → arquivada`, com reabertura de `encerrada` para `aberta`.
+- `Credencial`: `pendente → aprovada | rejeitada`, `rejeitada → pendente` (reenvio) e `aprovada → revogada`.
+- `Empresa`, `Marca`, `Pessoa`, `Solicitacao` e as pastas usam o workflow interno de estado único `ativo`.
+
+A janela da edição exige estado `aberta` **e** data atual entre `data_abertura` e `data_fechamento` para criar solicitações, incluir credenciais e convidar pessoas. Decisões sobre credenciais pendentes continuam liberadas com a janela fechada.
+
+## Papéis e permissões
+
+| Papel | Escopo | Poderes |
+|---|---|---|
+| `Organizador` | global | Gerir edições, revisar credenciais e ver todo o conteúdo |
+| `Representante` | local na `Empresa` | Gerir marcas, pessoas e solicitações; convidar e revogar |
+| `Owner` | local na `Pessoa`/`Credencial` | Ver e editar o próprio perfil e ver a própria credencial |
+| `Anonymous` | — | Sem acesso a credenciais ou ao espaço da empresa |
+
+As permissões do domínio são `lx.credenciamentopress.addEdicao`, `addEmpresa`, `addMarca`, `addPessoa`, `addSolicitacao`, `addCredencial`, `manageEdicao`, `manageEmpresa`, `reviewCredencial`, `submitCredencial` e `revokeCredencial`.
+

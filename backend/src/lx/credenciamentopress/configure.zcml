@@ -15,6 +15,7 @@
   <include file="dependencies.zcml" />
   <include file="profiles.zcml" />
   <include file="permissions.zcml" />
+  <include file="subscribers.zcml" />
 
   <include package=".content" />
   <include package=".controlpanels" />

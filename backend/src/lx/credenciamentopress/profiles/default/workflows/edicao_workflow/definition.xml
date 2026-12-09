@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dc-workflow xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+             description="Ciclo de vida da edição de evento."
+             initial_state="rascunho"
+             state_variable="review_state"
+             title="Edicao Workflow"
+             workflow_id="edicao_workflow"
+             i18n:attributes="title; description"
+             i18n:domain="lx.credenciamentopress"
+>
+
+  <permission>Access contents information</permission>
+  <permission>Modify portal content</permission>
+  <permission>View</permission>
+  <permission>lx.credenciamentopress: Manage Edicao</permission>
+
+  <state state_id="rascunho"
+         title="Rascunho"
+         i18n:attributes="title"
+  >
+    <description i18n:translate="">Edição em preparação; não aceita solicitações.</description>
+    <exit-transition transition_id="abrir" />
+    <permission-map acquired="False"
+                    name="Access contents information"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="Modify portal content"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="View"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="lx.credenciamentopress: Manage Edicao"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+  </state>
+
+  <state state_id="aberta"
+         title="Aberta"
+         i18n:attributes="title"
+  >
+    <description i18n:translate="">Edição aberta; aceita solicitações dentro da janela.</description>
+    <exit-transition transition_id="encerrar" />
+    <permission-map acquired="False"
+                    name="Access contents information"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+      <permission-role>Authenticated</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="Modify portal content"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="View"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+      <permission-role>Authenticated</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="lx.credenciamentopress: Manage Edicao"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+  </state>
+
+  <state state_id="encerrada"
+         title="Encerrada"
+         i18n:attributes="title"
+  >
+    <description i18n:translate="">Edição encerrada; não aceita novos envios nem convites.</description>
+    <exit-transition transition_id="reabrir" />
+    <exit-transition transition_id="arquivar" />
+    <permission-map acquired="False"
+                    name="Access contents information"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+      <permission-role>Authenticated</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="Modify portal content"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="View"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+      <permission-role>Authenticated</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="lx.credenciamentopress: Manage Edicao"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+  </state>
+
+  <state state_id="arquivada"
+         title="Arquivada"
+         i18n:attributes="title"
+  >
+    <description i18n:translate="">Edição arquivada; somente leitura e histórico preservado.</description>
+    <permission-map acquired="False"
+                    name="Access contents information"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+      <permission-role>Authenticated</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="Modify portal content"
+    >
+      <permission-role>Manager</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="View"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+      <permission-role>Authenticated</permission-role>
+    </permission-map>
+    <permission-map acquired="False"
+                    name="lx.credenciamentopress: Manage Edicao"
+    >
+      <permission-role>Manager</permission-role>
+      <permission-role>Organizador</permission-role>
+    </permission-map>
+  </state>
+
+  <transition after_script=""
+              before_script=""
+              new_state="aberta"
+              title="Abrir edição"
+              transition_id="abrir"
+              trigger="USER"
+              i18n:attributes="title"
+  >
+    <description i18n:translate="">Abre a edição para receber solicitações.</description>
+    <action category="workflow"
+            url="%(content_url)s/content_status_modify?workflow_action=abrir"
+            i18n:translate=""
+    >Abrir</action>
+    <guard>
+      <guard-permission>lx.credenciamentopress: Manage Edicao</guard-permission>
+    </guard>
+  </transition>
+
+  <transition after_script=""
+              before_script=""
+              new_state="encerrada"
+              title="Encerrar edição"
+              transition_id="encerrar"
+              trigger="USER"
+              i18n:attributes="title"
+  >
+    <description i18n:translate="">Encerra a edição e bloqueia novos envios e convites.</description>
+    <action category="workflow"
+            url="%(content_url)s/content_status_modify?workflow_action=encerrar"
+            i18n:translate=""
+    >Encerrar</action>
+    <guard>
+      <guard-permission>lx.credenciamentopress: Manage Edicao</guard-permission>
+    </guard>
+  </transition>
+
+  <transition after_script=""
+              before_script=""
+              new_state="aberta"
+              title="Reabrir edição"
+              transition_id="reabrir"
+              trigger="USER"
+              i18n:attributes="title"
+  >
+    <description i18n:translate="">Reabre uma edição encerrada conforme a janela vigente.</description>
+    <action category="workflow"
+            url="%(content_url)s/content_status_modify?workflow_action=reabrir"
+            i18n:translate=""
+    >Reabrir</action>
+    <guard>
+      <guard-permission>lx.credenciamentopress: Manage Edicao</guard-permission>
+    </guard>
+  </transition>
+
+  <transition after_script=""
+              before_script=""
+              new_state="arquivada"
+              title="Arquivar edição"
+              transition_id="arquivar"
+              trigger="USER"
+              i18n:attributes="title"
+  >
+    <description i18n:translate="">Arquiva a edição e a mantém somente leitura.</description>
+    <action category="workflow"
+            url="%(content_url)s/content_status_modify?workflow_action=arquivar"
+            i18n:translate=""
+    >Arquivar</action>
+    <guard>
+      <guard-permission>lx.credenciamentopress: Manage Edicao</guard-permission>
+    </guard>
+  </transition>
+
+  <variable for_catalog="False"
+            for_status="True"
+            update_always="True"
+            variable_id="action"
+  >
+    <description i18n:translate="">Previous transition</description>
+    <default>
+      <expression>transition/getId|nothing</expression>
+    </default>
+    <guard>
+</guard>
+  </variable>
+  <variable for_catalog="False"
+            for_status="True"
+            update_always="True"
+            variable_id="actor"
+  >
+    <description i18n:translate="">The ID of the user who performed the previous transition</description>
+    <default>
+      <expression>user/getId</expression>
+    </default>
+    <guard>
+</guard>
+  </variable>
+  <variable for_catalog="False"
+            for_status="True"
+            update_always="True"
+            variable_id="comments"
+  >
+    <description i18n:translate="">Comment about the last transition</description>
+    <default>
+      <expression>python:state_change.kwargs.get('comment', '')</expression>
+    </default>
+    <guard>
+</guard>
+  </variable>
+  <variable for_catalog="False"
+            for_status="False"
+            update_always="False"
+            variable_id="review_history"
+  >
+    <description i18n:translate="">Provides access to workflow history</description>
+    <default>
+      <expression>state_change/getHistory</expression>
+    </default>
+    <guard>
+      <guard-permission>Request review</guard-permission>
+      <guard-permission>Review portal content</guard-permission>
+    </guard>
+  </variable>
+  <variable for_catalog="False"
+            for_status="True"
+            update_always="True"
+            variable_id="time"
+  >
+    <description i18n:translate="">When the previous transition was performed</description>
+    <default>
+      <expression>state_change/getDateTime</expression>
+    </default>
+    <guard>
+</guard>
+  </variable>
+
+</dc-workflow>
