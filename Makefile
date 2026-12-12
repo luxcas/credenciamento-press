@@ -91,6 +91,10 @@ backend-test:  ## Test backend codebase
 	@echo "Test backend"
 	$(MAKE) -C "./backend/" test
 
+.PHONY: rest-smoke
+rest-smoke: ## Run REST smoke test against a running Plone site
+	$(MAKE) -C "./backend/" rest-smoke
+
 ###########################################
 # Environment
 ###########################################

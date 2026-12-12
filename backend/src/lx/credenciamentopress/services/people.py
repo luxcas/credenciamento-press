@@ -1,5 +1,6 @@
 """Endpoints REST para convite, aceite e saída de profissionais."""
 
+from .base import CredenciamentoService
 from Acquisition import aq_base
 from Acquisition import aq_parent
 from lx.credenciamentopress.convites import aceitar_convite
@@ -20,7 +21,6 @@ from lx.credenciamentopress.rules import edicao_da_solicitacao
 from lx.credenciamentopress.rules import JanelaFechada
 from plone import api
 from plone.restapi.deserializer import json_body
-from plone.restapi.services import Service
 from zExceptions import BadRequest
 from zExceptions import Forbidden
 from zope.annotation.interfaces import IAnnotations
@@ -36,7 +36,7 @@ def _erro(request, status, message):
     return {"error": {"type": "Error", "message": message}}
 
 
-class InvitePersonPost(Service):
+class InvitePersonPost(CredenciamentoService):
     """Envia convite vinculado a uma edição para a pessoa do contexto."""
 
     def reply(self):
@@ -61,7 +61,7 @@ class InvitePersonPost(Service):
         return {"userid": userid, "estado": "pendente"}
 
 
-class InviteRepresentativePost(Service):
+class InviteRepresentativePost(CredenciamentoService):
     """Envia convite de representante para o e-mail indicado."""
 
     def reply(self):
@@ -85,7 +85,7 @@ class InviteRepresentativePost(Service):
         return {"email": email, "estado": "pendente"}
 
 
-class RemoveRepresentativePost(Service):
+class RemoveRepresentativePost(CredenciamentoService):
     """Remove representante sem permitir retirar o último acesso empresarial."""
 
     def reply(self):
@@ -101,7 +101,7 @@ class RemoveRepresentativePost(Service):
         return {"userid": userid, "estado": "removido"}
 
 
-class CompanyRepresentativesGet(Service):
+class CompanyRepresentativesGet(CredenciamentoService):
     """Lista representantes e convites pendentes do espaço empresarial."""
 
     def reply(self):
@@ -129,7 +129,7 @@ class CompanyRepresentativesGet(Service):
         return {"representantes": representatives, "convites": pending}
 
 
-class AcceptInvitationPost(Service):
+class AcceptInvitationPost(CredenciamentoService):
     """Aceita convite, define senha e confirma os dados de perfil."""
 
     def reply(self):
@@ -154,7 +154,7 @@ class AcceptInvitationPost(Service):
         }
 
 
-class DeclineInvitationPost(Service):
+class DeclineInvitationPost(CredenciamentoService):
     """Recusa o convite e consome o token."""
 
     def reply(self):
@@ -166,7 +166,7 @@ class DeclineInvitationPost(Service):
         return {"estado": pessoa.convite_estado}
 
 
-class AcceptRepresentativeInvitationPost(Service):
+class AcceptRepresentativeInvitationPost(CredenciamentoService):
     """Aceita convite empresarial; conta existente deve estar autenticada."""
 
     def reply(self):
@@ -189,7 +189,7 @@ class AcceptRepresentativeInvitationPost(Service):
         }
 
 
-class LeaveCompanyPost(Service):
+class LeaveCompanyPost(CredenciamentoService):
     """Encerra o vínculo da pessoa autenticada."""
 
     def reply(self):
@@ -205,7 +205,7 @@ class LeaveCompanyPost(Service):
         return {"estado": pessoa.convite_estado}
 
 
-class RemovePersonPost(Service):
+class RemovePersonPost(CredenciamentoService):
     """Ação de representante para remover uma pessoa da empresa."""
 
     def reply(self):
@@ -219,7 +219,7 @@ class RemovePersonPost(Service):
         return {"estado": self.context.convite_estado}
 
 
-class CreateSolicitationPost(Service):
+class CreateSolicitationPost(CredenciamentoService):
     """Cria a solicitação da empresa para uma edição."""
 
     def reply(self):
@@ -236,7 +236,7 @@ class CreateSolicitationPost(Service):
         return {"@id": solicitacao.absolute_url(), "UID": solicitacao.UID()}
 
 
-class AddPersonToSolicitationPost(Service):
+class AddPersonToSolicitationPost(CredenciamentoService):
     """Inclui uma pessoa aceita na solicitação, inicialmente pendente."""
 
     def reply(self):
@@ -256,7 +256,7 @@ class AddPersonToSolicitationPost(Service):
         return {"@id": credencial.absolute_url(), "UID": credencial.UID()}
 
 
-class ResubmitCredentialPost(Service):
+class ResubmitCredentialPost(CredenciamentoService):
     """Reenvia para análise uma credencial rejeitada."""
 
     def reply(self):
@@ -270,7 +270,7 @@ class ResubmitCredentialPost(Service):
         return {"estado": api.content.get_state(self.context)}
 
 
-class RevokeCredentialPost(Service):
+class RevokeCredentialPost(CredenciamentoService):
     """Remove a pessoa desta edição sem apagar histórico."""
 
     def reply(self):
@@ -284,7 +284,7 @@ class RevokeCredentialPost(Service):
         return {"estado": api.content.get_state(self.context)}
 
 
-class ResendNotificationPost(Service):
+class ResendNotificationPost(CredenciamentoService):
     """Reenvia a notificação correspondente ao estado da credencial."""
 
     def reply(self):
@@ -301,7 +301,7 @@ class ResendNotificationPost(Service):
         return {"enviados": enviados}
 
 
-class MyPersonGet(Service):
+class MyPersonGet(CredenciamentoService):
     """Retorna somente o perfil Pessoa vinculado à conta autenticada."""
 
     def reply(self):
@@ -351,7 +351,7 @@ class MyPersonGet(Service):
         return {}
 
 
-class EditionCredentialsGet(Service):
+class EditionCredentialsGet(CredenciamentoService):
     """Lista credenciais da edição indicada somente para organizadores."""
 
     def reply(self):

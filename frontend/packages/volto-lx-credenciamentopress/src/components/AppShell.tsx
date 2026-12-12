@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import config from '@plone/volto/registry';
 import './app.less';
 
 type Item = {
@@ -8,7 +9,7 @@ type Item = {
   title?: string;
   id?: string;
   review_state?: string;
-  convite_estado?: string;
+  convite_estado?: string | { token?: string; title?: string | null };
   codigo?: string;
   nome_snapshot?: string;
   pessoa?: { '@id'?: string; UID?: string; title?: string };
@@ -17,9 +18,16 @@ type Item = {
   [key: string]: unknown;
 };
 
+function apiUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path;
+  const base = (config.settings.apiPath || '').replace(/\/$/, '');
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
 async function api(path: string, options?: RequestInit) {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     credentials: 'include',
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     ...options,
   });
@@ -51,7 +59,24 @@ function useItems(path: string) {
       active = false;
     };
   }, [path, reload]);
-  return { items, error, refresh: () => setReload((value) => value + 1) };
+  const refresh = useCallback(() => {
+    setReload((value) => value + 1);
+  }, []);
+  return { items, error, refresh };
+}
+
+const EDITIONS_PATH = '/@search?portal_type=Edicao&metadata_fields=UID';
+
+function isAccepted(item: Item) {
+  const state = item.convite_estado;
+  return (
+    state === 'aceito' ||
+    (typeof state === 'object' && state?.token === 'aceito')
+  );
+}
+
+function withFullObjects(path: string) {
+  return `${path}${path.includes('?') ? '&' : '?'}fullobjects=1`;
 }
 
 function ItemList({ items }: { items: Item[] }) {
@@ -139,7 +164,7 @@ export function AppShell() {
   const [saving, setSaving] = useState(false);
   const contentPath =
     section === 'organizador'
-      ? '/@search?portal_type=Edicao'
+      ? EDITIONS_PATH
       : section === 'pessoa'
         ? '/@search?portal_type=Credencial&metadata_fields=review_state,codigo,nome_snapshot'
         : '/@search?portal_type=Empresa';
@@ -156,7 +181,7 @@ export function AppShell() {
       setSelectedCompany(company);
       if (company['@id']) {
         setLoadingCompany(true);
-        api(company['@id'])
+        api(withFullObjects(company['@id']))
           .then((data) => setCompanyContent(data.items || data['@items'] || []))
           .catch((reason: Error) => setNotice(reason.message))
           .finally(() => setLoadingCompany(false));
@@ -169,23 +194,49 @@ export function AppShell() {
 
   useEffect(() => {
     if (section === 'empresa' || section === 'organizador') {
-      api('/@search?portal_type=Edicao')
-        .then((data) => {
-          const found = data.items || data['@items'] || [];
-          setEditions(found);
-          setSelectedEdition((current) => current || found[0]?.UID || '');
-        })
-        .catch(() => setEditions([]));
+      const loadEditions = () =>
+        api(EDITIONS_PATH)
+          .then((data) => {
+            const found = data.items || data['@items'] || [];
+            setEditions(found);
+            setSelectedEdition((current) =>
+              found.some(
+                (edition) => (edition.UID || edition['@id']) === current,
+              )
+                ? current
+                : found[0]?.UID || found[0]?.['@id'] || '',
+            );
+          })
+          .catch(() => setEditions([]));
+
+      const refreshOnReturn = () => {
+        if (document.visibilityState === 'visible') {
+          loadEditions();
+          refresh();
+        }
+      };
+
+      loadEditions();
+      window.addEventListener('focus', refreshOnReturn);
+      document.addEventListener('visibilitychange', refreshOnReturn);
+      window.addEventListener('pageshow', refreshOnReturn);
+      return () => {
+        window.removeEventListener('focus', refreshOnReturn);
+        document.removeEventListener('visibilitychange', refreshOnReturn);
+        window.removeEventListener('pageshow', refreshOnReturn);
+      };
     }
     if (section === 'pessoa') {
       api('/@minha-pessoa')
         .then((person) => setMyPerson(person['@id'] ? person : null))
         .catch((reason: Error) => setNotice(reason.message));
     }
-  }, [section]);
+  }, [section, refresh]);
 
   useEffect(() => {
-    const edition = editions.find((item) => item.UID === selectedEdition);
+    const edition = editions.find(
+      (item) => (item.UID || item['@id']) === selectedEdition,
+    );
     if (section !== 'organizador' || !edition?.['@id']) {
       setReviewItems([]);
       return;
@@ -249,6 +300,10 @@ export function AppShell() {
       } else {
         if (!values.marca || !values.edicao)
           throw new Error('Selecione uma marca e uma edição.');
+        const edition = editions.find(
+          (item) => (item.UID || item['@id']) === values.edicao,
+        );
+        if (!edition?.['@id']) throw new Error('Selecione uma edição.');
         const person = await api(selectedCompany['@id'], {
           method: 'POST',
           body: JSON.stringify({
@@ -261,7 +316,10 @@ export function AppShell() {
         });
         await api(`${person['@id']}/@convidar`, {
           method: 'POST',
-          body: JSON.stringify({ email: values.email, edicao: values.edicao }),
+          body: JSON.stringify({
+            email: values.email,
+            edicao: edition['@id'],
+          }),
         });
       }
       form.reset();
@@ -270,7 +328,7 @@ export function AppShell() {
       );
       refresh();
       if (selectedCompany['@id']) {
-        const data = await api(selectedCompany['@id']);
+        const data = await api(withFullObjects(selectedCompany['@id']));
         setCompanyContent(data.items || data['@items'] || []);
       }
     } catch (reason) {
@@ -341,8 +399,10 @@ export function AppShell() {
         body: JSON.stringify({ pessoa: values.pessoa }),
       });
       setNotice('Pessoa incluída na solicitação como pendente.');
-      const data = await api(selectedCompany?.['@id'] || '');
-      setCompanyContent(data.items || data['@items'] || []);
+      if (selectedCompany?.['@id']) {
+        const data = await api(withFullObjects(selectedCompany['@id']));
+        setCompanyContent(data.items || data['@items'] || []);
+      }
     } catch (reason) {
       setNotice((reason as Error).message);
     } finally {
@@ -351,11 +411,29 @@ export function AppShell() {
   };
 
   const actionFor = (item: Item, action: string) =>
-    api(`${item['@id']}/@workflow`, {
+    api(`${item['@id']}/@workflow/${action}`, {
       method: 'POST',
-      body: JSON.stringify({ action }),
+      body: '{}',
     })
-      .then(refresh)
+      .then(() => {
+        refresh();
+        return api(EDITIONS_PATH);
+      })
+      .then((data) => {
+        const found = data.items || data['@items'] || [];
+        setEditions(found);
+        if (section === 'organizador' && selectedEdition) {
+          const edition = found.find(
+            (edition) => (edition.UID || edition['@id']) === selectedEdition,
+          );
+          if (edition?.['@id']) {
+            return api(`${edition['@id']}/@credenciais`).then((data) =>
+              setReviewItems(data.items || []),
+            );
+          }
+        }
+        return undefined;
+      })
       .catch((reason: Error) => setNotice(reason.message));
 
   const createEdition = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -376,7 +454,7 @@ export function AppShell() {
       form.reset();
       setNotice('Edição criada em rascunho.');
       refresh();
-      const data = await api('/@search?portal_type=Edicao');
+      const data = await api(EDITIONS_PATH);
       setEditions(data.items || data['@items'] || []);
     } catch (reason) {
       setNotice((reason as Error).message);
@@ -680,7 +758,7 @@ export function AppShell() {
                               .filter(
                                 (item) =>
                                   item['@type'] === 'Pessoa' &&
-                                  item.convite_estado === 'aceito',
+                                  isAccepted(item),
                               )
                               .map((item) => (
                                 <option

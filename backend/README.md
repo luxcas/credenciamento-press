@@ -85,3 +85,26 @@ The project is licensed under GPLv2.
 ## Credits and acknowledgements 🙏
 
 Generated using [Cookieplone (2.0.2)](https://github.com/plone/cookieplone) and [cookieplone-templates (61ec977)](https://github.com/plone/cookieplone-templates/commit/61ec977aaa3d6fd53074680db5f1c6fc7bb59314) on 2026-12-08 18:20:27.780342. A special thanks to all contributors and supporters!
+
+## REST smoke test
+
+Com o Plone já iniciado e o site criado, execute o fluxo básico de
+credenciamento diretamente pela API REST:
+
+```bash
+make rest-smoke
+```
+
+Por padrão, o script usa `http://localhost:8080/Plone` e as credenciais
+`admin`/`admin`. Para apontar para outro ambiente, configure:
+
+```bash
+SMOKE_API_URL=http://localhost:55001/plone \
+SMOKE_USER=admin \
+SMOKE_PASSWORD=secret \
+make rest-smoke
+```
+
+O teste cria edição, empresa, marca, pessoa, solicitação e credencial,
+confirma a aprovação e a emissão do código. IDs únicos evitam colisões; ao
+final, a empresa e a edição criadas são removidas quando a API permite.

@@ -8,13 +8,13 @@ from zope.schema.vocabulary import SimpleVocabulary
 
 
 DEFAULT_TIPOS = [
-    "agência",
-    "site",
+    "Agência",
+    "Site",
     "TV",
-    "rádio",
-    "jornal",
-    "revista",
-    "outro",
+    "Rádio",
+    "Jornal",
+    "Revista",
+    "Outro",
 ]
 
 REGISTRY_PREFIX = "lx.credenciamentopress"

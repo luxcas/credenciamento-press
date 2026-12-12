@@ -9,6 +9,9 @@ def _adicionar_papel(obj, userid, papel):
         return
     atuais.append(papel)
     obj.manage_setLocalRoles(userid, atuais)
+    # Atualiza o índice de segurança para que o novo papel apareça
+    # imediatamente nas buscas do catálogo.
+    obj.reindexObjectSecurity()
 
 
 def grant_representante(empresa, userid):

@@ -165,6 +165,10 @@ test: $(VENV_FOLDER) ## run tests
 test-coverage: $(VENV_FOLDER) ## run tests with coverage
 	@uv run pytest --cov=$(PACKAGE_NAME) --cov-report term-missing
 
+.PHONY: rest-smoke
+rest-smoke: ## Run REST smoke test against a running Plone site
+	@uv run python scripts/rest_smoke.py
+
 ############################################
 # Container images
 ############################################
