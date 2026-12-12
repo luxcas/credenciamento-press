@@ -20,6 +20,14 @@
       />
 
   <plone:service
+      method="GET"
+      factory=".sources.CompanySourcesGet"
+      for="lx.credenciamentopress.content.empresa.IEmpresa"
+      permission="plone.restapi.vocabularies"
+      name="@sources"
+      />
+
+  <plone:service
       method="POST"
       factory=".people.InviteRepresentativePost"
       for="lx.credenciamentopress.content.empresa.IEmpresa"

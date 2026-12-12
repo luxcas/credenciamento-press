@@ -52,7 +52,13 @@ describe('Fluxo feliz do credenciamento', () => {
   it('empresa cadastra uma marca', () => {
     createCompany({ title: 'Empresa Cypress' }).then(() => {
       cy.visit('/credenciamento');
-      cy.contains('Empresa Cypress');
+      cy.get('.company-details').within(() => {
+        cy.contains('h2', 'Dados da empresa');
+        cy.contains('Empresa Cypress');
+        cy.contains('00.000.000/0001-00');
+        cy.contains('Contato E2E');
+        cy.contains('contato-e2e@example.com');
+      });
 
       cy.findByRole('tab', { name: 'Marcas' }).click();
       cy.findByLabelText('Nome da marca').type('Marca Cypress');
@@ -61,6 +67,8 @@ describe('Fluxo feliz do credenciamento', () => {
 
       cy.contains('Registro criado.');
       cy.contains('.credential-list', 'Marca Cypress');
+      cy.findByRole('tab', { name: 'Pessoas' }).click();
+      cy.findByLabelText('Marca').should('contain', 'Marca Cypress');
     });
   });
 

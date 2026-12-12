@@ -84,6 +84,34 @@ body.credential-app-active .content-header-actions {
   border-radius: 12px;
   background: white;
 }
+.company-details {
+  padding: 24px;
+  border: 1px solid #e4eaee;
+  border-radius: 12px;
+  margin: 24px 0;
+  background: white;
+}
+.company-details h2 {
+  margin-top: 0;
+}
+.company-data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+.company-data-grid div {
+  min-width: 0;
+}
+.company-data-grid dt {
+  color: #637786;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.company-data-grid dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
 .credential-list {
   padding: 0;
   list-style: none;
@@ -128,5 +156,8 @@ body.credential-app-active .content-header-actions {
   }
   .credential-content h1 {
     font-size: 1.8rem;
+  }
+  .company-data-grid {
+    grid-template-columns: 1fr;
   }
 }

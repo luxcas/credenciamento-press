@@ -2,6 +2,7 @@ from datetime import date
 from datetime import timedelta
 from lx.credenciamentopress.services.people import EditionCredentialsGet
 from lx.credenciamentopress.services.people import MyPersonGet
+from lx.credenciamentopress.services.sources import CompanySourcesGet
 from plone import api
 
 import pytest
@@ -18,6 +19,34 @@ class TestCredenciamentoServices:
             title=f"Edição {suffix}",
             data_abertura=today - timedelta(days=1),
             data_fechamento=today + timedelta(days=1),
+        )
+
+    def test_fonte_de_marcas_disponivel_no_contexto_da_empresa(self, portal):
+        empresa = api.content.create(
+            container=portal["empresas"],
+            type="Empresa",
+            id="empresa-marca-source",
+            title="Empresa da fonte",
+            cnpj="00.000.000/0001-00",
+            contato_nome="Contato",
+            contato_email="contato@example.com",
+        )
+        marca = api.content.create(
+            container=empresa,
+            type="Marca",
+            id="marca-source",
+            title="Marca disponível",
+            tipo="site",
+        )
+
+        service = CompanySourcesGet.__new__(CompanySourcesGet)
+        service.context = empresa
+        service.request = portal.REQUEST
+        service.params = ["marca"]
+        response = service.reply()
+
+        assert any(
+            item.get("token") == marca.UID() for item in response.get("items", [])
         )
 
     def test_endpoint_da_edicao_retorna_somente_suas_credenciais(

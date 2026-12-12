@@ -8,6 +8,10 @@ type Item = {
   '@type'?: string;
   title?: string;
   id?: string;
+  cnpj?: string;
+  contato_nome?: string;
+  contato_email?: string;
+  contato_telefone?: string;
   review_state?: string;
   convite_estado?: string | { token?: string; title?: string | null };
   codigo?: string;
@@ -148,6 +152,7 @@ export function AppShell() {
     'empresa',
   );
   const [companyContent, setCompanyContent] = useState<Item[]>([]);
+  const [companyDetails, setCompanyDetails] = useState<Item | null>(null);
   const [companyRepresentatives, setCompanyRepresentatives] = useState<{
     representantes: { userid: string; email: string; title: string }[];
     convites: { email: string; estado: string }[];
@@ -162,6 +167,19 @@ export function AppShell() {
   >('marcas');
   const [loadingCompany, setLoadingCompany] = useState(false);
   const [saving, setSaving] = useState(false);
+  const loadCompanyContent = useCallback(async (company: Item) => {
+    if (!company['@id']) return;
+    setLoadingCompany(true);
+    try {
+      const data = await api(withFullObjects(company['@id']));
+      setCompanyDetails(data);
+      setCompanyContent(data.items || data['@items'] || []);
+    } catch (reason) {
+      setNotice((reason as Error).message);
+    } finally {
+      setLoadingCompany(false);
+    }
+  }, []);
   const contentPath =
     section === 'organizador'
       ? EDITIONS_PATH
@@ -180,17 +198,14 @@ export function AppShell() {
       const company = items[0];
       setSelectedCompany(company);
       if (company['@id']) {
-        setLoadingCompany(true);
-        api(withFullObjects(company['@id']))
-          .then((data) => setCompanyContent(data.items || data['@items'] || []))
-          .catch((reason: Error) => setNotice(reason.message))
-          .finally(() => setLoadingCompany(false));
+        setCompanyDetails(null);
+        loadCompanyContent(company);
         api(`${company['@id']}/@representantes`)
           .then(setCompanyRepresentatives)
           .catch((reason: Error) => setNotice(reason.message));
       }
     }
-  }, [items, section]);
+  }, [items, section, loadCompanyContent]);
 
   useEffect(() => {
     if (section === 'empresa' || section === 'organizador') {
@@ -329,6 +344,7 @@ export function AppShell() {
       refresh();
       if (selectedCompany['@id']) {
         const data = await api(withFullObjects(selectedCompany['@id']));
+        setCompanyDetails(data);
         setCompanyContent(data.items || data['@items'] || []);
       }
     } catch (reason) {
@@ -401,6 +417,7 @@ export function AppShell() {
       setNotice('Pessoa incluída na solicitação como pendente.');
       if (selectedCompany?.['@id']) {
         const data = await api(withFullObjects(selectedCompany['@id']));
+        setCompanyDetails(data);
         setCompanyContent(data.items || data['@items'] || []);
       }
     } catch (reason) {
@@ -498,6 +515,36 @@ export function AppShell() {
         {notice && <p role="alert">{notice}</p>}
         {section === 'empresa' && selectedCompany && (
           <>
+            <article
+              className="company-details"
+              aria-labelledby="company-details-title"
+            >
+              <h2 id="company-details-title">Dados da empresa</h2>
+              <dl className="company-data-grid">
+                <div>
+                  <dt>Nome</dt>
+                  <dd>
+                    {companyDetails?.title || selectedCompany.title || '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>CNPJ</dt>
+                  <dd>{companyDetails?.cnpj || '—'}</dd>
+                </div>
+                <div>
+                  <dt>Contato</dt>
+                  <dd>{companyDetails?.contato_nome || '—'}</dd>
+                </div>
+                <div>
+                  <dt>E-mail</dt>
+                  <dd>{companyDetails?.contato_email || '—'}</dd>
+                </div>
+                <div>
+                  <dt>Telefone</dt>
+                  <dd>{companyDetails?.contato_telefone || '—'}</dd>
+                </div>
+              </dl>
+            </article>
             <div
               className="action-row"
               role="tablist"
@@ -513,7 +560,10 @@ export function AppShell() {
               <button
                 role="tab"
                 aria-selected={selectedTab === 'pessoas'}
-                onClick={() => setSelectedTab('pessoas')}
+                onClick={() => {
+                  setSelectedTab('pessoas');
+                  if (selectedCompany) loadCompanyContent(selectedCompany);
+                }}
               >
                 Pessoas
               </button>
@@ -667,9 +717,16 @@ export function AppShell() {
                         </label>
                         <label>
                           Marca
-                          <select name="marca" required defaultValue="">
+                          <select
+                            name="marca"
+                            required
+                            defaultValue=""
+                            disabled={loadingCompany}
+                          >
                             <option value="" disabled>
-                              Selecione
+                              {loadingCompany
+                                ? 'Carregando marcas…'
+                                : 'Selecione uma marca'}
                             </option>
                             {companyContent
                               .filter((item) => item['@type'] === 'Marca')
@@ -683,6 +740,15 @@ export function AppShell() {
                               ))}
                           </select>
                         </label>
+                        {!loadingCompany &&
+                          !companyContent.some(
+                            (item) => item['@type'] === 'Marca',
+                          ) && (
+                            <p role="status">
+                              Nenhuma marca cadastrada. Cadastre uma na aba
+                              Marcas para vinculá-la à pessoa.
+                            </p>
+                          )}
                         <label>
                           Edição
                           <select name="edicao" required defaultValue="">
